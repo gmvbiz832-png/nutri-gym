@@ -18,13 +18,14 @@ export async function posponerAjuste(hoy = hoyISO()) {
 /** Mediciones de peso y cintura, con sus fechas. */
 export function useMedicionesSalud() {
   return useLiveQuery(async () => {
-    const [mediciones, registros, alimentos, series, ejercicios] = await Promise.all([
+    const [mediciones, registros, alimentos, series, ejercicios, entrenamientos] = await Promise.all([
       db.mediciones.toArray(),
       db.registrosComida.toArray(),
       db.alimentos.toArray(),
       db.series.toArray(),
       db.ejercicios.toArray(),
+      db.entrenamientos.toArray(),
     ]);
-    return { mediciones, registros, alimentos, series, ejercicios };
+    return { mediciones, registros, alimentos, series, ejercicios, entrenamientos };
   }, []);
 }

@@ -2,7 +2,7 @@ import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import Ajustes from './pantallas/Ajustes';
 import Hoy from './pantallas/Hoy';
 import Onboarding from './pantallas/Onboarding';
-import Proximamente from './pantallas/Proximamente';
+import Progreso from './pantallas/Progreso';
 import Biblioteca from './pantallas/entrenar/Biblioteca';
 import Comidas from './pantallas/comidas/Comidas';
 import Recetas from './pantallas/comidas/Recetas';
@@ -49,16 +49,7 @@ export default function App() {
           <Route path="/comidas/receta/:id" element={<RecetaDetalle />} />
           <Route path="/comidas/plan" element={<PlanSemanal perfil={perfil} />} />
           <Route path="/comidas/compras" element={<Compras />} />
-          <Route
-            path="/progreso"
-            element={
-              <Proximamente
-                titulo="Progreso"
-                fase={8}
-                texto="Gráficos de peso, calorías, 1RM, volumen por músculo, proteína y adherencia."
-              />
-            }
-          />
+          <Route path="/progreso" element={<Progreso perfil={perfil} />} />
           <Route path="/ajustes" element={<Ajustes perfil={perfil} />} />
           <Route path="*" element={<Navigate to="/hoy" replace />} />
         </Routes>
