@@ -26,6 +26,8 @@ export const esquemaPerfil = z.object({
   unidadAltura: z.enum(['cm', 'pie']),
   tema: z.enum(['sistema', 'oscuro', 'claro']),
   cicladoCarbohidratos: z.boolean(),
+  ajusteCaloriasPct: z.number().optional(),
+  ultimoAjusteISO: z.string().optional(),
   marcas: z.array(z.object({ ejercicio: z.string(), pesoKg: z.number().positive(), reps: z.number().int().positive() })),
 });
 

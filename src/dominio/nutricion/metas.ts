@@ -1,5 +1,5 @@
 import { FACTOR_ACTIVIDAD, NUTRICION } from '../../config/constantes';
-import type { Nivel, NivelActividad, Objetivo, Sexo } from '../tipos';
+import type { Nivel, NivelActividad, Objetivo, Perfil, Sexo } from '../tipos';
 
 export interface DatosMetabolicos {
   sexo: Sexo;
@@ -64,4 +64,16 @@ export function repartirMacros(kcal: number, pesoKg: number, enDeficit: boolean)
   const kcalRestantes = kcal - proteinaG * g.proteina - grasaG * g.grasa;
   const carbohidratoG = Math.max(0, Math.round(kcalRestantes / g.carbohidrato));
   return { kcal, proteinaG, grasaG, carbohidratoG };
+}
+
+/** Meta del día con el ajuste de calorías acumulado (en % de la meta calculada). */
+export function metaVigente(
+  perfil: Pick<Perfil, 'sexo' | 'edad' | 'alturaCm' | 'pesoKg' | 'actividad' | 'objetivo' | 'nivel' | 'ajusteCaloriasPct'>,
+): MetaMacros {
+  const datos = { sexo: perfil.sexo, edad: perfil.edad, alturaCm: perfil.alturaCm, pesoKg: perfil.pesoKg };
+  const base = metaDiaria(datos, perfil.actividad, perfil.objetivo, perfil.nivel);
+  const acumulado = perfil.ajusteCaloriasPct ?? 0;
+  if (acumulado === 0) return base;
+  const kcal = Math.round(base.kcal * (1 + acumulado / 100));
+  return repartirMacros(kcal, perfil.pesoKg, kcal < gastoTotal(datos, perfil.actividad));
 }

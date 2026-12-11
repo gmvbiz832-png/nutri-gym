@@ -5,7 +5,7 @@ import { useAlimentos, useRegistrosDia } from '../../estado/comidas';
 import { useDespensa, useRecetas } from '../../estado/recetas';
 import { hoyISO } from '../../datos/db';
 import { macrosPorPorcion, recomendar } from '../../dominio/recetas/recetas';
-import { metaDiaria } from '../../dominio/nutricion/metas';
+import { metaVigente } from '../../dominio/nutricion/metas';
 import { cicladoCarbohidratos, totalesDia } from '../../dominio/nutricion/diario';
 import type { Momento, Perfil } from '../../dominio/tipos';
 import { NOMBRE_MOMENTO } from './textos';
@@ -26,7 +26,7 @@ export default function Recetas({ perfil }: { perfil: Perfil }) {
   const [momento, setMomento] = useState<Momento>(entrenoHoy ? 'preentreno' : 'almuerzo');
   const [texto, setTexto] = useState('');
 
-  const base = metaDiaria({ sexo: perfil.sexo, edad: perfil.edad, alturaCm: perfil.alturaCm, pesoKg: perfil.pesoKg }, perfil.actividad, perfil.objetivo, perfil.nivel);
+  const base = metaVigente(perfil);
   const meta = perfil.cicladoCarbohidratos ? cicladoCarbohidratos(base, entrenoHoy, perfil.diasPorSemana) : base;
   const consumido = totalesDia(registros, alimentos);
   const restante = {

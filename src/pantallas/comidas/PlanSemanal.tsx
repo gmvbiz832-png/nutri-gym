@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Boton, Tarjeta, Titulo } from '../../componentes/ui';
 import { hoyISO } from '../../datos/db';
 import { semanaDe } from '../../dominio/fechas';
-import { metaDiaria } from '../../dominio/nutricion/metas';
+import { metaVigente } from '../../dominio/nutricion/metas';
 import { recomendar } from '../../dominio/recetas/recetas';
 import type { Momento, Perfil } from '../../dominio/tipos';
 import { useAlimentos } from '../../estado/comidas';
@@ -32,12 +32,7 @@ export default function PlanSemanal({ perfil }: { perfil: Perfil }) {
   const entrada = (fecha: string, m: Momento) => plan.find((e) => e.fecha === fecha && e.momento === m);
 
   async function llenarHuecos() {
-    const base = metaDiaria(
-      { sexo: perfil.sexo, edad: perfil.edad, alturaCm: perfil.alturaCm, pesoKg: perfil.pesoKg },
-      perfil.actividad,
-      perfil.objetivo,
-      perfil.nivel,
-    );
+    const base = metaVigente(perfil);
     // Cada comida del plan reparte la meta diaria entre tres momentos.
     const porComida = { kcal: base.kcal / 3, proteinaG: base.proteinaG / 3, carbohidratoG: base.carbohidratoG / 3, grasaG: base.grasaG / 3 };
     const usadas = new Set(plan.map((e) => e.recetaId));

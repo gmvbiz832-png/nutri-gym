@@ -70,6 +70,10 @@ export interface Perfil extends Base {
   tema: Tema;
   cicladoCarbohidratos: boolean;
   marcas: Marca[];
+  /** Ajuste acumulado de calorías, en % de la meta calculada (opcional). */
+  ajusteCaloriasPct?: number;
+  /** Última vez que se revisó o aplicó el ajuste de calorías. */
+  ultimoAjusteISO?: string;
 }
 
 export interface MedicionCorporal extends Base {

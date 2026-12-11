@@ -196,6 +196,17 @@ export const AJUSTE_CALORIAS = {
   usarCintura: true,
   /** Si la fuerza bajó más de este % en los compuestos, no se recortan calorías. */
   caidaFuerzaBloqueaRecorte: 5,
+  /** Ventana de pesajes (días) para la tendencia del peso. */
+  ventanaDias: 14,
+  /** Por debajo de este % del peso por semana se considera que el peso está parado. */
+  pesoParadoPct: 0.1,
+  /** Una cintura que baja al menos este ritmo (cm por semana) cuenta como progreso. */
+  cinturaProgresoCmSemana: -0.25,
+  /** Tamaño de cada ajuste de superávit, en % de la meta. */
+  pasoSuperavitPct: 5,
+  /** Límites del ajuste acumulado, en % de la meta calculada. */
+  acumuladoMinPct: -30,
+  acumuladoMaxPct: 20,
 };
 
 // ───────────────────────── Interfaz ─────────────────────────

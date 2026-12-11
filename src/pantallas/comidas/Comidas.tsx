@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Tarjeta, Titulo } from '../../componentes/ui';
 import { db, hoyISO } from '../../datos/db';
-import { metaDiaria } from '../../dominio/nutricion/metas';
+import { metaVigente } from '../../dominio/nutricion/metas';
 import { cicladoCarbohidratos, macrosDe, ORDEN_MOMENTOS, progreso, sumar, totalesDia } from '../../dominio/nutricion/diario';
 import type { Momento, Perfil, RegistroComida } from '../../dominio/tipos';
 import { borrarComida, useAlimentos, useRegistrosDia } from '../../estado/comidas';
@@ -17,12 +17,7 @@ export default function Comidas({ perfil }: { perfil: Perfil }) {
   const entrenoHoy = useLiveQuery(async () => (await db.entrenamientos.where({ fecha: hoy }).count()) > 0, [hoy]) ?? false;
   const [momento, setMomento] = useState<Momento | null>(null);
 
-  const base = metaDiaria(
-    { sexo: perfil.sexo, edad: perfil.edad, alturaCm: perfil.alturaCm, pesoKg: perfil.pesoKg },
-    perfil.actividad,
-    perfil.objetivo,
-    perfil.nivel,
-  );
+  const base = metaVigente(perfil);
   const meta = perfil.cicladoCarbohidratos ? cicladoCarbohidratos(base, entrenoHoy, perfil.diasPorSemana) : base;
   const consumido = totalesDia(registros, alimentos);
   const porMomento = (m: Momento) => registros.filter((r) => r.momento === m);
