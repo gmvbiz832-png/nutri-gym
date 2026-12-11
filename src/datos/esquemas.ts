@@ -43,6 +43,60 @@ export const esquemaMedicion = z.object({
   cinturaCm: z.number().positive().optional(),
 });
 
+const musculo = z.enum([
+  'pecho', 'dorsales', 'trapecio', 'hombro_anterior', 'hombro_lateral', 'hombro_posterior', 'biceps', 'triceps',
+  'antebrazo', 'cuadriceps', 'isquios', 'gluteos', 'aductores', 'gemelos', 'abdominales', 'oblicuos', 'lumbar',
+]);
+const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+export const esquemaEjercicio = z.object({
+  ...base,
+  nombre: z.string().min(1),
+  patron: z.enum(['empuje_horizontal', 'empuje_vertical', 'traccion_horizontal', 'traccion_vertical', 'sentadilla', 'bisagra', 'zancada', 'core', 'aislamiento']),
+  principales: z.array(musculo),
+  secundarios: z.array(musculo),
+  equipo: z.array(equipo),
+  carga: z.enum(['mancuernas', 'barra', 'smith', 'maquina', 'poleas', 'kettlebell', 'corporal', 'bandas']),
+  nivel: z.enum(['principiante', 'intermedio', 'avanzado']),
+  compuesto: z.boolean(),
+  zona: z.enum(['torso', 'pierna', 'core']),
+  alternativas: z.array(z.string()),
+  indicaciones: z.string().optional(),
+  personalizado: z.boolean().optional(),
+  oculto: z.boolean().optional(),
+});
+
+export const esquemaEntrenamiento = z.object({
+  ...base,
+  fecha,
+  inicio: z.number(),
+  fin: z.number().optional(),
+  perfilEquipoId: z.string(),
+  origen: z.enum(['libre', 'programa']),
+  notas: z.string().optional(),
+  ejercicios: z.array(z.string()),
+});
+
+export const esquemaSerie = z.object({
+  ...base,
+  entrenamientoId: z.string(),
+  ejercicioId: z.string(),
+  fecha,
+  orden: z.number(),
+  pesoKg: z.number().min(0),
+  reps: z.number().int().min(0),
+  rir: z.number().min(0).optional(),
+});
+
+export const esquemaCardio = z.object({
+  ...base,
+  fecha,
+  entrenamientoId: z.string().optional(),
+  tipo: z.enum(['caminadora', 'remo', 'bicicleta', 'eliptica', 'caminata', 'otro']),
+  minutos: z.number().positive(),
+  intensidad: z.enum(['suave', 'moderada', 'intensa']),
+});
+
 export const esquemaRespaldo = z.object({
   app: z.literal('nutri-gym'),
   version: z.number().int().positive(),
@@ -51,6 +105,11 @@ export const esquemaRespaldo = z.object({
     perfil: z.array(esquemaPerfil),
     perfilesEquipo: z.array(esquemaPerfilEquipo),
     mediciones: z.array(esquemaMedicion),
+    // Opcionales para poder importar respaldos de la versión 1.
+    ejercicios: z.array(esquemaEjercicio).default([]),
+    entrenamientos: z.array(esquemaEntrenamiento).default([]),
+    series: z.array(esquemaSerie).default([]),
+    cardio: z.array(esquemaCardio).default([]),
   }),
 });
 

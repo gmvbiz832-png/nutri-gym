@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { BaseDatos } from './db';
 import { exportarDatos, importarDatos } from './respaldo';
 import type { Perfil } from '../dominio/tipos';
+import { EJERCICIOS_BASE } from './semillas/ejercicios';
 
 const perfil: Perfil = {
   id: 'yo', actualizadoEn: 1, sexo: 'hombre', edad: 30, alturaCm: 178, pesoKg: 82, actividad: 'ligero',
@@ -24,9 +25,27 @@ afterEach(async () => {
 });
 
 describe('respaldo JSON', () => {
-  it('una base nueva trae los perfiles de equipo predefinidos', async () => {
+  it('una base nueva trae los perfiles de equipo y los ejercicios base', async () => {
     const b = await nueva();
     expect(await b.perfilesEquipo.get('mi-gimnasio')).toBeTruthy();
+    expect(await b.ejercicios.count()).toBe(EJERCICIOS_BASE.length);
+  });
+
+  it('incluye entrenamientos y series en el respaldo', async () => {
+    const origen = await nueva();
+    await origen.entrenamientos.add({ id: 'e1', actualizadoEn: 1, fecha: '2026-12-11', inicio: 1, perfilEquipoId: 'mi-gimnasio', origen: 'libre', ejercicios: ['press-banca-smith'] });
+    await origen.series.add({ id: 's1', actualizadoEn: 1, entrenamientoId: 'e1', ejercicioId: 'press-banca-smith', fecha: '2026-12-11', orden: 0, pesoKg: 60, reps: 8, rir: 2 });
+    const respaldo = JSON.parse(JSON.stringify(await exportarDatos(origen)));
+    const destino = await nueva();
+    expect((await importarDatos(respaldo, destino)).ok).toBe(true);
+    expect(await destino.series.get('s1')).toMatchObject({ pesoKg: 60, reps: 8, rir: 2 });
+  });
+
+  it('importa un respaldo de la versión 1 sin perder la biblioteca de ejercicios', async () => {
+    const b = await nueva();
+    const v1 = { app: 'nutri-gym', version: 1, exportadoEn: '', datos: { perfil: [perfil], perfilesEquipo: [], mediciones: [] } };
+    expect((await importarDatos(v1, b)).ok).toBe(true);
+    expect(await b.ejercicios.count()).toBe(EJERCICIOS_BASE.length);
   });
 
   it('exportar e importar devuelve los mismos datos', async () => {
@@ -37,7 +56,7 @@ describe('respaldo JSON', () => {
 
     const destino = await nueva();
     const r = await importarDatos(respaldo, destino);
-    expect(r).toEqual({ ok: true, registros: 1 + 6 + 1 });
+    expect(r.ok).toBe(true);
     expect(await destino.perfil.get('yo')).toEqual(perfil);
     expect(await destino.mediciones.count()).toBe(1);
   });

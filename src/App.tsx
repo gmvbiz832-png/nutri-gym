@@ -3,6 +3,11 @@ import Ajustes from './pantallas/Ajustes';
 import Hoy from './pantallas/Hoy';
 import Onboarding from './pantallas/Onboarding';
 import Proximamente from './pantallas/Proximamente';
+import Biblioteca from './pantallas/entrenar/Biblioteca';
+import DetalleEjercicio from './pantallas/entrenar/DetalleEjercicio';
+import EditorEjercicio from './pantallas/entrenar/EditorEjercicio';
+import Entrenar from './pantallas/entrenar/Entrenar';
+import Sesion from './pantallas/entrenar/Sesion';
 import { usePerfil, useTema } from './estado/perfil';
 
 const PESTANAS = [
@@ -25,16 +30,11 @@ export default function App() {
       <main className="px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-28">
         <Routes>
           <Route path="/hoy" element={<Hoy perfil={perfil} />} />
-          <Route
-            path="/entrenar"
-            element={
-              <Proximamente
-                titulo="Entrenar"
-                fase={2}
-                texto="Biblioteca de ejercicios y registro de entrenamientos libres (fase 2), tu rutina generada (fase 3) y el modo en vivo con temporizador (fase 4)."
-              />
-            }
-          />
+          <Route path="/entrenar" element={<Entrenar perfil={perfil} />} />
+          <Route path="/entrenar/sesion/:id" element={<Sesion perfil={perfil} />} />
+          <Route path="/entrenar/biblioteca" element={<Biblioteca perfil={perfil} />} />
+          <Route path="/entrenar/ejercicio/:id" element={<DetalleEjercicio perfil={perfil} />} />
+          <Route path="/entrenar/ejercicio/:id/editar" element={<EditorEjercicio />} />
           <Route
             path="/comidas"
             element={

@@ -77,3 +77,87 @@ export interface MedicionCorporal extends Base {
   pesoKg?: number;
   cinturaCm?: number;
 }
+
+// ───────────────────────── Entrenamiento ─────────────────────────
+
+export type Patron =
+  | 'empuje_horizontal'
+  | 'empuje_vertical'
+  | 'traccion_horizontal'
+  | 'traccion_vertical'
+  | 'sentadilla'
+  | 'bisagra'
+  | 'zancada'
+  | 'core'
+  | 'aislamiento';
+
+export type Musculo =
+  | 'pecho'
+  | 'dorsales'
+  | 'trapecio'
+  | 'hombro_anterior'
+  | 'hombro_lateral'
+  | 'hombro_posterior'
+  | 'biceps'
+  | 'triceps'
+  | 'antebrazo'
+  | 'cuadriceps'
+  | 'isquios'
+  | 'gluteos'
+  | 'aductores'
+  | 'gemelos'
+  | 'abdominales'
+  | 'oblicuos'
+  | 'lumbar';
+
+/** Tipo de carga, para redondear al peso real (ver INCREMENTOS_EQUIPO). */
+export type TipoCarga = 'mancuernas' | 'barra' | 'smith' | 'maquina' | 'poleas' | 'kettlebell' | 'corporal' | 'bandas';
+
+export interface Ejercicio extends Base {
+  nombre: string;
+  patron: Patron;
+  principales: Musculo[];
+  secundarios: Musculo[];
+  /** Todo el equipo que hace falta (por ejemplo barra + banco + rack). */
+  equipo: Equipo[];
+  carga: TipoCarga;
+  nivel: Nivel;
+  compuesto: boolean;
+  /** Torso o pierna: decide la subida mínima de peso. */
+  zona: 'torso' | 'pierna' | 'core';
+  alternativas: string[];
+  indicaciones?: string;
+  personalizado?: boolean;
+  oculto?: boolean;
+}
+
+export interface RegistroEntrenamiento extends Base {
+  fecha: string; // YYYY-MM-DD
+  inicio: number;
+  fin?: number;
+  perfilEquipoId: string;
+  origen: 'libre' | 'programa';
+  notas?: string;
+  /** Orden de los ejercicios en la sesión. */
+  ejercicios: string[];
+}
+
+export interface SerieRegistrada extends Base {
+  entrenamientoId: string;
+  ejercicioId: string;
+  fecha: string;
+  orden: number;
+  pesoKg: number;
+  reps: number;
+  rir?: number;
+}
+
+export type TipoCardio = 'caminadora' | 'remo' | 'bicicleta' | 'eliptica' | 'caminata' | 'otro';
+
+export interface RegistroCardio extends Base {
+  fecha: string;
+  entrenamientoId?: string;
+  tipo: TipoCardio;
+  minutos: number;
+  intensidad: 'suave' | 'moderada' | 'intensa';
+}
