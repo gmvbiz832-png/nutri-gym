@@ -1,12 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { SelectorEjercicio } from '../../componentes/ListaEjercicios';
 import { Boton, CampoPeso, Numero, Opciones, Tarjeta } from '../../componentes/ui';
+import { ZONAS_CARGA } from '../../config/constantes';
 import { db } from '../../datos/db';
-import { ultimaVez } from '../../dominio/entrenamiento/historial';
+import { sesionesAnteriores, ultimaVez } from '../../dominio/entrenamiento/historial';
+import { prescripcionBase } from '../../dominio/entrenamiento/generador';
 import { sustitutos } from '../../dominio/entrenamiento/sustitucion';
 import { mejorUnoRM } from '../../dominio/entrenamiento/unoRM';
+import { decidirProgresion, fallosSeguidos, textoDecision, type Decision } from '../../dominio/entrenamiento/progresion';
 import type { Ejercicio, Equipo, Perfil, RegistroEntrenamiento, SerieRegistrada, TipoCardio } from '../../dominio/tipos';
 import { formatearPeso } from '../../dominio/unidades';
 import {
@@ -33,14 +36,17 @@ export default function Sesion({ perfil }: { perfil: Perfil }) {
   const cardio = useLiveQuery(() => db.cardio.where({ entrenamientoId: id }).toArray(), [id]) ?? [];
   const [elegir, setElegir] = useState(false);
   const [confirmarBorrar, setConfirmarBorrar] = useState(false);
+  const [descansoHasta, setDescansoHasta] = useState<number | null>(null);
 
   if (entrenamiento === undefined || !ejercicios) return null;
   if (entrenamiento === null) return <p>No se encontró este entrenamiento.</p>;
   const enCurso = entrenamiento.fin === undefined;
   const porId = Object.fromEntries(ejercicios.map((e) => [e.id, e]));
 
+  const iniciarDescanso = (segundos: number) => setDescansoHasta(Date.now() + segundos * 1000);
+
   return (
-    <div className="space-y-4 pb-8">
+    <div className="space-y-4 pb-40">
       <header className="flex items-end justify-between">
         <div>
           <button type="button" onClick={() => navegar('/entrenar')} className="mb-1 text-sm text-zinc-500">
@@ -64,6 +70,7 @@ export default function Sesion({ perfil }: { perfil: Perfil }) {
             entrenamiento={entrenamiento}
             series={series.filter((s) => s.ejercicioId === ejId).sort((a, b) => a.orden - b.orden)}
             perfil={perfil}
+            alRegistrar={iniciarDescanso}
           />
         ) : null,
       )}
@@ -75,11 +82,14 @@ export default function Sesion({ perfil }: { perfil: Perfil }) {
       <Cardio entrenamiento={entrenamiento} registros={cardio} />
 
       {enCurso ? (
-        <Boton className="w-full" onClick={async () => {
-          if (series.length === 0 && cardio.length === 0) await borrarEntrenamiento(entrenamiento.id);
-          else await terminarEntrenamiento(entrenamiento.id);
-          navegar('/entrenar');
-        }}>
+        <Boton
+          className="w-full"
+          onClick={async () => {
+            if (series.length === 0 && cardio.length === 0) await borrarEntrenamiento(entrenamiento.id);
+            else await terminarEntrenamiento(entrenamiento.id);
+            navegar('/entrenar');
+          }}
+        >
           {series.length === 0 && cardio.length === 0 ? 'Cancelar entrenamiento' : 'Terminar entrenamiento'}
         </Boton>
       ) : confirmarBorrar ? (
@@ -93,6 +103,8 @@ export default function Sesion({ perfil }: { perfil: Perfil }) {
         </Boton>
       )}
 
+      {descansoHasta && <RelojDescanso finMs={descansoHasta} onCambiar={setDescansoHasta} onCerrar={() => setDescansoHasta(null)} />}
+
       {elegir && (
         <SelectorEjercicio
           ejercicios={ejercicios.filter((e) => !e.oculto)}
@@ -105,6 +117,39 @@ export default function Sesion({ perfil }: { perfil: Perfil }) {
           }}
         />
       )}
+    </div>
+  );
+}
+
+/** Temporizador de descanso fijo abajo: suma o resta 15 s, vibra al terminar. */
+function RelojDescanso({ finMs, onCambiar, onCerrar }: { finMs: number; onCambiar: (f: number) => void; onCerrar: () => void }) {
+  const [ahora, setAhora] = useState(() => Date.now());
+  const restante = Math.max(0, Math.round((finMs - ahora) / 1000));
+  const listo = restante === 0;
+  useEffect(() => {
+    const t = setInterval(() => setAhora(Date.now()), 500);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => {
+    if (listo && typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.([200, 100, 200]);
+  }, [listo]);
+  const mm = String(Math.floor(restante / 60)).padStart(2, '0');
+  const ss = String(restante % 60).padStart(2, '0');
+  return (
+    <div className={`fixed inset-x-0 bottom-20 z-40 mx-auto max-w-lg px-4`} role="timer" aria-live="polite">
+      <div className={`flex items-center gap-2 rounded-3xl p-3 shadow-lg ${listo ? 'bg-acento text-zinc-950' : 'bg-zinc-900 text-zinc-100 dark:bg-zinc-800'}`}>
+        <span className="min-w-24 font-mono text-3xl font-bold tabular-nums">{listo ? '¡Listo!' : `${mm}:${ss}`}</span>
+        <span className="flex-1 text-sm opacity-80">{listo ? 'Siguiente serie' : ''}</span>
+        {!listo && (
+          <>
+            <button type="button" className="h-12 rounded-2xl bg-white/10 px-3 font-semibold" onClick={() => onCambiar(finMs - 15000)}>−15</button>
+            <button type="button" className="h-12 rounded-2xl bg-white/10 px-3 font-semibold" onClick={() => onCambiar(finMs + 15000)}>+15</button>
+          </>
+        )}
+        <button type="button" className="h-12 rounded-2xl bg-white/20 px-4 font-semibold" onClick={onCerrar}>
+          {listo ? 'OK' : 'Saltar'}
+        </button>
+      </div>
     </div>
   );
 }
@@ -131,6 +176,7 @@ function BloqueEjercicio({
   entrenamiento,
   series,
   perfil,
+  alRegistrar,
 }: {
   ejercicio: Ejercicio;
   todos: Ejercicio[];
@@ -138,26 +184,51 @@ function BloqueEjercicio({
   entrenamiento: RegistroEntrenamiento;
   series: SerieRegistrada[];
   perfil: Perfil;
+  alRegistrar: (segundosDescanso: number) => void;
 }) {
   const anteriores = useLiveQuery(() => db.series.where({ ejercicioId: ejercicio.id }).toArray(), [ejercicio.id]) ?? [];
   const ultima = ultimaVez(anteriores, entrenamiento.id);
-  const base = series.at(-1) ?? ultima.at(series.length) ?? ultima.at(-1);
-  const [pesoKg, setPesoKg] = useState<number | undefined>(base?.pesoKg);
-  const [reps, setReps] = useState<number | undefined>(base?.reps);
-  const [rir, setRir] = useState<number>(base?.rir ?? 2);
+  const corporal = ejercicio.carga === 'corporal' || ejercicio.carga === 'bandas';
+  const compuesto = ejercicio.compuesto;
+  const pres = prescripcionBase(perfil.objetivo, perfil.nivel, compuesto);
+  const zona = ZONAS_CARGA[perfil.objetivo];
+  const repsObjetivo = compuesto || !zona.repsAislamiento ? zona.reps : zona.repsAislamiento;
+  const rm = mejorUnoRM(series);
+
+  // Sugerencia de hoy: reglas de progresión sobre la última sesión anterior.
+  const decision: Decision = useMemo(() => {
+    const sesiones = sesionesAnteriores(anteriores, entrenamiento.id);
+    const ultimas = sesiones[0] ?? [];
+    return decidirProgresion({
+      series: ultimas.map((s) => ({ pesoKg: s.pesoKg, reps: s.reps, rir: s.rir })),
+      repsObjetivo,
+      rirObjetivo: pres.rir,
+      doble: perfil.nivel !== 'principiante',
+      zona: ejercicio.zona === 'core' ? 'torso' : ejercicio.zona,
+      carga: ejercicio.carga,
+      fallosSeguidos: fallosSeguidos(sesiones.map((ses) => ses.map((s) => ({ pesoKg: s.pesoKg, reps: s.reps, rir: s.rir }))), repsObjetivo.min, pres.rir),
+      unidad: perfil.unidadPeso,
+    });
+  }, [anteriores, entrenamiento.id, repsObjetivo, pres.rir, perfil.nivel, perfil.unidadPeso, ejercicio]);
+  const formato = (kg: number) => formatearPeso(kg, perfil.unidadPeso);
+  const sugerencia = textoDecision(decision, formato, `${repsObjetivo.min}–${repsObjetivo.max} reps`);
+
+  // Valores de los campos: lo que escribes, o si no escribes nada, la última serie de hoy,
+  // y si no hay, la sugerencia de hoy. Así no depende de cuándo llega el historial.
+  const base = series.at(-1);
+  const pesoSugerido = decision.accion === 'subir_peso' || decision.accion === 'bajar_peso' ? decision.pesoKg : ultima[0]?.pesoKg;
+  const repsSugeridas = decision.accion === 'subir_reps' ? decision.repsObjetivo : (ultima[0]?.reps ?? repsObjetivo.min);
+  const [pesoEscrito, setPesoEscrito] = useState<number | undefined>(undefined);
+  const [repsEscritas, setRepsEscritas] = useState<number | undefined>(undefined);
+  const [rirEscrito, setRirEscrito] = useState<number | undefined>(undefined);
+  const pesoKg = pesoEscrito ?? base?.pesoKg ?? pesoSugerido;
+  const reps = repsEscritas ?? base?.reps ?? repsSugeridas;
+  const rir = rirEscrito ?? base?.rir ?? pres.rir;
+  const setPesoKg = setPesoEscrito;
+  const setReps = setRepsEscritas;
+  const setRir = setRirEscrito;
   const [cambiar, setCambiar] = useState(false);
   const [menu, setMenu] = useState(false);
-  const rm = mejorUnoRM(series);
-  const corporal = ejercicio.carga === 'corporal' || ejercicio.carga === 'bandas';
-
-  // Si cambia la última serie (por ejemplo, al registrar), propone los mismos valores para la siguiente.
-  const [ultimaId, setUltimaId] = useState(base?.id);
-  if (base?.id !== ultimaId) {
-    setUltimaId(base?.id);
-    setPesoKg(base?.pesoKg);
-    setReps(base?.reps);
-    if (base?.rir !== undefined) setRir(base.rir);
-  }
 
   const registrar = async () => {
     if (!reps) return;
@@ -170,6 +241,10 @@ function BloqueEjercicio({
       reps,
       rir,
     });
+    setPesoEscrito(undefined);
+    setRepsEscritas(undefined);
+    setRirEscrito(undefined);
+    alRegistrar(pres.descansoSeg);
   };
 
   return (
@@ -178,10 +253,18 @@ function BloqueEjercicio({
         <div>
           <h2 className="text-lg font-bold">{ejercicio.nombre}</h2>
           {ultima.length > 0 ? (
-            <p className="text-sm text-zinc-500">Última vez: {resumenSeries(ultima, perfil.unidadPeso)}</p>
+            <>
+              <p className="text-sm font-semibold text-acento-oscuro dark:text-acento">Hoy: {sugerencia}</p>
+              <p className="text-sm text-zinc-500">Última vez: {resumenSeries(ultima, perfil.unidadPeso)}</p>
+            </>
           ) : (
-            <p className="text-sm text-zinc-500">Primera vez con este ejercicio</p>
+            <p className="text-sm font-semibold text-acento-oscuro dark:text-acento">
+              Primera vez: empieza con un peso que te deje {pres.rir} reps en reserva
+            </p>
           )}
+          <p className="text-xs text-zinc-500">
+            Meta: {pres.series} series × {repsObjetivo.min}–{repsObjetivo.max} reps · RIR {pres.rir} · descanso {Math.round(pres.descansoSeg / 60 * 10) / 10} min
+          </p>
         </div>
         <button type="button" onClick={() => setMenu(!menu)} className="h-10 w-10 shrink-0 rounded-full bg-zinc-100 text-xl dark:bg-zinc-800" aria-label="Opciones">
           ⋯
@@ -286,3 +369,4 @@ function Cardio({ entrenamiento, registros }: { entrenamiento: RegistroEntrenami
     </Tarjeta>
   );
 }
+

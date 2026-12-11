@@ -18,9 +18,7 @@ function porEntrenamiento(series: readonly SerieRegistrada[]) {
  * (excluye el entrenamiento actual). `series` = todas las series de ese ejercicio.
  */
 export function ultimaVez(series: readonly SerieRegistrada[], excluirEntrenamiento?: string): SerieRegistrada[] {
-  const sesiones = [...porEntrenamiento(series.filter((s) => s.entrenamientoId !== excluirEntrenamiento)).values()];
-  sesiones.sort((a, b) => b[0].fecha.localeCompare(a[0].fecha) || b[0].actualizadoEn - a[0].actualizadoEn);
-  return sesiones[0] ?? [];
+  return sesionesAnteriores(series, excluirEntrenamiento)[0] ?? [];
 }
 
 /** 1RM estimado por fecha (el mejor de cada día), del más antiguo al más reciente. */
@@ -36,3 +34,13 @@ export function historialUnoRM(series: readonly SerieRegistrada[]): { fecha: str
 /** Volumen (peso × reps) de un conjunto de series, en kg. */
 export const volumen = (series: readonly Pick<SerieRegistrada, 'pesoKg' | 'reps'>[]) =>
   series.reduce((t, s) => t + s.pesoKg * s.reps, 0);
+
+/**
+ * Sesiones anteriores del ejercicio (sin la actual), de la más reciente a la más antigua,
+ * cada una con sus series en orden.
+ */
+export function sesionesAnteriores(series: readonly SerieRegistrada[], excluirEntrenamiento?: string): SerieRegistrada[][] {
+  return [...porEntrenamiento(series.filter((s) => s.entrenamientoId !== excluirEntrenamiento)).values()].sort(
+    (a, b) => b[0].fecha.localeCompare(a[0].fecha) || b[0].actualizadoEn - a[0].actualizadoEn,
+  );
+}

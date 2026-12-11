@@ -68,3 +68,28 @@ export function convieneDescarga(estancados: number): boolean {
 export const REDUCCION_DESCARGA = {
   volumen: PROGRESION.descarga.reduccionVolumen,
 };
+
+/**
+ * Cuántas sesiones seguidas (desde la más reciente) no se cumplió el mínimo de reps en alguna serie.
+ * `sesiones` va de la más reciente a la más antigua.
+ */
+export function fallosSeguidos(sesiones: SerieHecha[][], repsMin: number, rirObjetivo: number): number {
+  let n = 0;
+  for (const ses of sesiones) {
+    if (ses.length === 0) break;
+    if (ses.every((x) => cumple(x, repsMin, rirObjetivo))) break;
+    n++;
+  }
+  return n;
+}
+
+/** Texto corto de la sugerencia para hoy. */
+export function textoDecision(d: Decision, formato: (kg: number) => string, repsTexto: string): string {
+  switch (d.accion) {
+    case 'subir_peso': return `Sube a ${formato(d.pesoKg)}`;
+    case 'subir_reps': return `Mismo peso, apunta a ${d.repsObjetivo} reps`;
+    case 'mantener': return `Mantén el peso (${repsTexto})`;
+    case 'bajar_peso': return `Baja a ${formato(d.pesoKg)}`;
+    case 'cambiar_variante': return 'Cambia de variante: no cumpliste dos sesiones seguidas';
+  }
+}

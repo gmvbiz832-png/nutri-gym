@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convieneDescarga, decidirProgresion, type EntradaProgresion } from './progresion';
+import { convieneDescarga, decidirProgresion, fallosSeguidos, textoDecision, type EntradaProgresion } from './progresion';
 import { kgALb, lbAKg } from '../unidades';
 
 const base: EntradaProgresion = {
@@ -66,5 +66,28 @@ describe('decidirProgresion (3.6)', () => {
   it('estancados: a partir de 3 ejercicios se sugiere adelantar la descarga', () => {
     expect(convieneDescarga(2)).toBe(false);
     expect(convieneDescarga(3)).toBe(true);
+  });
+});
+
+describe('fallos seguidos entre sesiones', () => {
+  const buena = [{ pesoKg: 20, reps: 8, rir: 2 }];
+  const mala = [{ pesoKg: 20, reps: 5, rir: 2 }];
+  it('cuenta desde la sesión más reciente hasta la primera que se cumplió', () => {
+    expect(fallosSeguidos([mala, mala, buena], 8, 2)).toBe(2);
+    expect(fallosSeguidos([buena, mala], 8, 2)).toBe(0);
+    expect(fallosSeguidos([], 8, 2)).toBe(0);
+  });
+  it('con dos fallos seguidos la decisión baja peso (mancuernas)', () => {
+    const d = decidirProgresion({ ...base, fallosSeguidos: fallosSeguidos([mala, mala], 8, 2), series: mala });
+    expect(d.accion).toBe('bajar_peso');
+  });
+});
+
+describe('texto de la sugerencia', () => {
+  it('describe cada decisión en español', () => {
+    const f = (kg: number) => `${kg} kg`;
+    expect(textoDecision({ accion: 'subir_peso', pesoKg: 22 }, f, '')).toBe('Sube a 22 kg');
+    expect(textoDecision({ accion: 'subir_reps', repsObjetivo: 10 }, f, '')).toBe('Mismo peso, apunta a 10 reps');
+    expect(textoDecision({ accion: 'mantener' }, f, '8–12 reps')).toBe('Mantén el peso (8–12 reps)');
   });
 });
