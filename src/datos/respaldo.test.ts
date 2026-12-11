@@ -1,0 +1,58 @@
+import 'fake-indexeddb/auto';
+import { afterEach, describe, expect, it } from 'vitest';
+import { BaseDatos } from './db';
+import { exportarDatos, importarDatos } from './respaldo';
+import type { Perfil } from '../dominio/tipos';
+
+const perfil: Perfil = {
+  id: 'yo', actualizadoEn: 1, sexo: 'hombre', edad: 30, alturaCm: 178, pesoKg: 82, actividad: 'ligero',
+  objetivo: 'perdida_grasa', nivel: 'intermedio', diasPorSemana: 4, minutosPorSesion: 60,
+  perfilesEquipo: ['mi-gimnasio'], perfilEquipoPrincipal: 'mi-gimnasio', horaEntreno: 'manana',
+  unidadPeso: 'lb', unidadAltura: 'pie', tema: 'oscuro', cicladoCarbohidratos: false,
+  marcas: [{ ejercicio: 'press-banca', pesoKg: 80, reps: 5 }],
+};
+
+const bases: BaseDatos[] = [];
+const nueva = async () => {
+  const b = new BaseDatos(`prueba-${Math.random()}`);
+  await b.open();
+  bases.push(b);
+  return b;
+};
+afterEach(async () => {
+  for (const b of bases.splice(0)) await b.delete();
+});
+
+describe('respaldo JSON', () => {
+  it('una base nueva trae los perfiles de equipo predefinidos', async () => {
+    const b = await nueva();
+    expect(await b.perfilesEquipo.get('mi-gimnasio')).toBeTruthy();
+  });
+
+  it('exportar e importar devuelve los mismos datos', async () => {
+    const origen = await nueva();
+    await origen.perfil.add(perfil);
+    await origen.mediciones.add({ id: 'm1', actualizadoEn: 1, fecha: '2026-12-11', pesoKg: 82, cinturaCm: 90 });
+    const respaldo = JSON.parse(JSON.stringify(await exportarDatos(origen)));
+
+    const destino = await nueva();
+    const r = await importarDatos(respaldo, destino);
+    expect(r).toEqual({ ok: true, registros: 1 + 6 + 1 });
+    expect(await destino.perfil.get('yo')).toEqual(perfil);
+    expect(await destino.mediciones.count()).toBe(1);
+  });
+
+  it('rechaza un archivo inválido sin borrar los datos actuales', async () => {
+    const b = await nueva();
+    await b.perfil.add(perfil);
+    const r = await importarDatos({ app: 'otra cosa' }, b);
+    expect(r.ok).toBe(false);
+    expect(await b.perfil.count()).toBe(1);
+  });
+
+  it('rechaza un respaldo de una versión más nueva', async () => {
+    const b = await nueva();
+    const respaldo = { ...(await exportarDatos(b)), version: 99 };
+    expect((await importarDatos(respaldo, b)).ok).toBe(false);
+  });
+});

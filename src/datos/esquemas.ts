@@ -1,0 +1,57 @@
+import { z } from 'zod';
+
+const base = { id: z.string().min(1), actualizadoEn: z.number() };
+
+const equipo = z.enum([
+  'mancuernas', 'kettlebell', 'banco', 'barra', 'rack', 'smith', 'poleas', 'jalon_remo',
+  'extension_curl_pierna', 'prensa', 'press_maquina', 'barra_dominadas', 'paralelas',
+  'bandas', 'peso_corporal', 'cardio',
+]);
+
+export const esquemaPerfil = z.object({
+  ...base,
+  sexo: z.enum(['hombre', 'mujer']),
+  edad: z.number().int().positive(),
+  alturaCm: z.number().positive(),
+  pesoKg: z.number().positive(),
+  actividad: z.enum(['sedentario', 'ligero', 'moderado', 'alto']),
+  objetivo: z.enum(['fuerza', 'hipertrofia', 'perdida_grasa', 'recomposicion', 'resistencia', 'salud']),
+  nivel: z.enum(['principiante', 'intermedio', 'avanzado']),
+  diasPorSemana: z.number().int().min(2).max(6),
+  minutosPorSesion: z.number().int().positive(),
+  perfilesEquipo: z.array(z.string()),
+  perfilEquipoPrincipal: z.string(),
+  horaEntreno: z.enum(['manana', 'tarde', 'noche']),
+  unidadPeso: z.enum(['kg', 'lb']),
+  unidadAltura: z.enum(['cm', 'pie']),
+  tema: z.enum(['sistema', 'oscuro', 'claro']),
+  cicladoCarbohidratos: z.boolean(),
+  marcas: z.array(z.object({ ejercicio: z.string(), pesoKg: z.number().positive(), reps: z.number().int().positive() })),
+});
+
+export const esquemaPerfilEquipo = z.object({
+  ...base,
+  nombre: z.string().min(1),
+  equipo: z.array(equipo),
+  predefinido: z.boolean().optional(),
+});
+
+export const esquemaMedicion = z.object({
+  ...base,
+  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  pesoKg: z.number().positive().optional(),
+  cinturaCm: z.number().positive().optional(),
+});
+
+export const esquemaRespaldo = z.object({
+  app: z.literal('nutri-gym'),
+  version: z.number().int().positive(),
+  exportadoEn: z.string(),
+  datos: z.object({
+    perfil: z.array(esquemaPerfil),
+    perfilesEquipo: z.array(esquemaPerfilEquipo),
+    mediciones: z.array(esquemaMedicion),
+  }),
+});
+
+export type Respaldo = z.infer<typeof esquemaRespaldo>;
