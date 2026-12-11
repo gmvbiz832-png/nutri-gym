@@ -97,6 +97,28 @@ export const esquemaCardio = z.object({
   intensidad: z.enum(['suave', 'moderada', 'intensa']),
 });
 
+export const esquemaAlimento = z.object({
+  ...base,
+  nombre: z.string().min(1),
+  categoria: z.enum(['proteinas', 'lacteos', 'frutas_verduras', 'granos', 'despensa']),
+  kcal: z.number().min(0),
+  proteinaG: z.number().min(0),
+  carbohidratoG: z.number().min(0),
+  grasaG: z.number().min(0),
+  porcionG: z.number().positive(),
+  propio: z.boolean().optional(),
+  favorito: z.boolean().optional(),
+  oculto: z.boolean().optional(),
+});
+
+export const esquemaRegistroComida = z.object({
+  ...base,
+  fecha,
+  momento: z.enum(['desayuno', 'almuerzo', 'cena', 'snack', 'preentreno', 'postentreno']),
+  alimentoId: z.string(),
+  gramos: z.number().positive(),
+});
+
 export const esquemaRespaldo = z.object({
   app: z.literal('nutri-gym'),
   version: z.number().int().positive(),
@@ -110,6 +132,8 @@ export const esquemaRespaldo = z.object({
     entrenamientos: z.array(esquemaEntrenamiento).default([]),
     series: z.array(esquemaSerie).default([]),
     cardio: z.array(esquemaCardio).default([]),
+    alimentos: z.array(esquemaAlimento).default([]),
+    registrosComida: z.array(esquemaRegistroComida).default([]),
   }),
 });
 

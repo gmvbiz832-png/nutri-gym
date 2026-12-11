@@ -4,6 +4,7 @@ import { BaseDatos } from './db';
 import { exportarDatos, importarDatos } from './respaldo';
 import type { Perfil } from '../dominio/tipos';
 import { EJERCICIOS_BASE } from './semillas/ejercicios';
+import { ALIMENTOS_BASE } from './semillas/alimentos';
 
 const perfil: Perfil = {
   id: 'yo', actualizadoEn: 1, sexo: 'hombre', edad: 30, alturaCm: 178, pesoKg: 82, actividad: 'ligero',
@@ -29,6 +30,7 @@ describe('respaldo JSON', () => {
     const b = await nueva();
     expect(await b.perfilesEquipo.get('mi-gimnasio')).toBeTruthy();
     expect(await b.ejercicios.count()).toBe(EJERCICIOS_BASE.length);
+    expect(await b.alimentos.count()).toBe(ALIMENTOS_BASE.length);
   });
 
   it('incluye entrenamientos y series en el respaldo', async () => {

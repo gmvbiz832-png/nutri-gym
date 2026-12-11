@@ -4,6 +4,7 @@ import Hoy from './pantallas/Hoy';
 import Onboarding from './pantallas/Onboarding';
 import Proximamente from './pantallas/Proximamente';
 import Biblioteca from './pantallas/entrenar/Biblioteca';
+import Comidas from './pantallas/comidas/Comidas';
 import DetalleEjercicio from './pantallas/entrenar/DetalleEjercicio';
 import EditorEjercicio from './pantallas/entrenar/EditorEjercicio';
 import Entrenar from './pantallas/entrenar/Entrenar';
@@ -37,16 +38,7 @@ export default function App() {
           <Route path="/entrenar/programa" element={<Programa perfil={perfil} />} />
           <Route path="/entrenar/ejercicio/:id" element={<DetalleEjercicio perfil={perfil} />} />
           <Route path="/entrenar/ejercicio/:id/editar" element={<EditorEjercicio />} />
-          <Route
-            path="/comidas"
-            element={
-              <Proximamente
-                titulo="Comidas"
-                fase={5}
-                texto="Registro de comidas, base de alimentos, recetas sencillas, lista de compras y despensa."
-              />
-            }
-          />
+          <Route path="/comidas" element={<Comidas perfil={perfil} />} />
           <Route
             path="/progreso"
             element={

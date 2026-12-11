@@ -161,3 +161,38 @@ export interface RegistroCardio extends Base {
   minutos: number;
   intensidad: 'suave' | 'moderada' | 'intensa';
 }
+
+// ───────────────────────── Alimentación ─────────────────────────
+
+export type Momento = 'desayuno' | 'almuerzo' | 'cena' | 'snack' | 'preentreno' | 'postentreno';
+
+export type CategoriaSuper = 'proteinas' | 'lacteos' | 'frutas_verduras' | 'granos' | 'despensa';
+
+/** Valores por 100 g (o por 100 ml para líquidos). */
+export interface Alimento extends Base {
+  nombre: string;
+  categoria: CategoriaSuper;
+  kcal: number;
+  proteinaG: number;
+  carbohidratoG: number;
+  grasaG: number;
+  /** Porción habitual en gramos (la que aparece por defecto). */
+  porcionG: number;
+  propio?: boolean;
+  favorito?: boolean;
+  oculto?: boolean;
+}
+
+export interface RegistroComida extends Base {
+  fecha: string; // YYYY-MM-DD
+  momento: Momento;
+  alimentoId: string;
+  gramos: number;
+}
+
+export interface Macros {
+  kcal: number;
+  proteinaG: number;
+  carbohidratoG: number;
+  grasaG: number;
+}

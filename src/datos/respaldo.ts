@@ -1,8 +1,9 @@
 import { db, TABLAS_RESPALDO, type BaseDatos } from './db';
 import { esquemaRespaldo, type Respaldo } from './esquemas';
 import { EJERCICIOS_BASE } from './semillas/ejercicios';
+import { ALIMENTOS_BASE } from './semillas/alimentos';
 
-export const VERSION_RESPALDO = 2;
+export const VERSION_RESPALDO = 3;
 
 export async function exportarDatos(base: BaseDatos = db): Promise<Respaldo> {
   const tablas = await Promise.all(TABLAS_RESPALDO.map((t) => base.table(t).toArray()));
@@ -28,6 +29,8 @@ export async function importarDatos(json: unknown, base: BaseDatos = db): Promis
   const datos = r.data.datos as Record<string, { id: string }[]>;
   // Un respaldo sin ejercicios (versión 1) conserva la biblioteca base.
   if (datos.ejercicios.length === 0) datos.ejercicios = EJERCICIOS_BASE;
+  // Un respaldo sin alimentos (versión 1 o 2) conserva la lista básica.
+  if (datos.alimentos.length === 0) datos.alimentos = ALIMENTOS_BASE;
   await base.transaction('rw', TABLAS_RESPALDO.map((t) => base.table(t)), async () => {
     for (const t of TABLAS_RESPALDO) {
       await base.table(t).clear();
