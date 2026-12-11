@@ -11,6 +11,10 @@ import { ponerEnPlan, quitarDelPlan, useDespensa, usePlan, useRecetas } from '..
 import { NOMBRE_MOMENTO } from './textos';
 
 const MOMENTOS_PLAN: Momento[] = ['desayuno', 'almuerzo', 'cena'];
+const rangoSemana = (dias: string[]) => {
+  const f = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('es', { day: 'numeric', month: 'long' });
+  return `Del ${f(dias[0])} al ${f(dias[6])}`;
+};
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 
 export default function PlanSemanal({ perfil }: { perfil: Perfil }) {
@@ -56,7 +60,7 @@ export default function PlanSemanal({ perfil }: { perfil: Perfil }) {
     <div className="space-y-4 pb-8">
       <button type="button" onClick={() => navegar('/comidas/recetas')} className="text-sm text-zinc-500">‹ Recetas</button>
       <h1 className="text-3xl font-bold">Plan de la semana</h1>
-      <p className="text-sm text-zinc-500">{dias[0]} a {dias[6]}. Elige una receta por comida; las sugerencias evitan repetir.</p>
+      <p className="text-sm text-zinc-500">{rangoSemana(dias)}. Elige una receta por comida; las sugerencias evitan repetir.</p>
       <Boton className="w-full" onClick={llenarHuecos}>Llenar huecos con sugerencias</Boton>
       {aviso && <p className="text-center text-sm text-acento-oscuro dark:text-acento">{aviso}</p>}
 
