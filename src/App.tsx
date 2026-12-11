@@ -8,6 +8,7 @@ import DetalleEjercicio from './pantallas/entrenar/DetalleEjercicio';
 import EditorEjercicio from './pantallas/entrenar/EditorEjercicio';
 import Entrenar from './pantallas/entrenar/Entrenar';
 import Sesion from './pantallas/entrenar/Sesion';
+import Programa from './pantallas/entrenar/Programa';
 import { usePerfil, useTema } from './estado/perfil';
 
 const PESTANAS = [
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/entrenar" element={<Entrenar perfil={perfil} />} />
           <Route path="/entrenar/sesion/:id" element={<Sesion perfil={perfil} />} />
           <Route path="/entrenar/biblioteca" element={<Biblioteca perfil={perfil} />} />
+          <Route path="/entrenar/programa" element={<Programa perfil={perfil} />} />
           <Route path="/entrenar/ejercicio/:id" element={<DetalleEjercicio perfil={perfil} />} />
           <Route path="/entrenar/ejercicio/:id/editar" element={<EditorEjercicio />} />
           <Route

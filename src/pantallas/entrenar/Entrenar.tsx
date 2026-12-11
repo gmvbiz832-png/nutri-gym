@@ -59,6 +59,16 @@ export default function Entrenar({ perfil }: { perfil: Perfil }) {
         </Tarjeta>
       )}
 
+      <Link to="/entrenar/programa" className="block">
+        <Tarjeta className="flex items-center justify-between">
+          <span>
+            <span className="block text-lg font-semibold">Mi programa</span>
+            <span className="block text-sm text-zinc-500">Tu semana según tus días, con descansos por músculo</span>
+          </span>
+          <span className="text-2xl text-zinc-400">›</span>
+        </Tarjeta>
+      </Link>
+
       <Link to="/entrenar/biblioteca" className="block">
         <Tarjeta className="flex items-center justify-between">
           <span>

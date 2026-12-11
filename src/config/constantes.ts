@@ -203,3 +203,40 @@ export const AJUSTE_CALORIAS = {
 export const UI = {
   calentamientoMin: { min: 5, max: 10 },
 };
+
+// ───────────────────────── Generador de rutinas (3.5) ─────────────────────────
+
+export const GENERADOR = {
+  /** Calentamiento estimado (min). Rango de UI.calentamientoMin. */
+  calentamientoMin: 7,
+  /** Segundos que toma una serie (ejecución), según el tipo de ejercicio. */
+  segundosPorSerie: { compuesto: 45, aislamiento: 30 },
+  /** Cuánto se acorta un descanso por paso al ajustar el tiempo de la sesión (seg). */
+  pasoDescansoSeg: 15,
+  /** Ejercicios de aislamiento como máximo por grupo muscular en una sesión. */
+  aislamientosMaxPorGrupo: 2,
+  /** Series por grupo por semana: el generador reparte el volumen del nivel (tabla 3.3). */
+  volumenSemanalPorNivel: Object.fromEntries(
+    Object.entries(NIVELES).map(([k, v]) => [k, v.seriesSemanalesPorGrupo]),
+  ) as Record<'principiante' | 'intermedio' | 'avanzado', { min: number; max: number }>,
+  /** Descarga: reducción de volumen (%) y RIR objetivo durante la semana de descarga. */
+  descarga: { reduccionVolumen: 45, rir: 3.5 },
+  /** Método que la app elige por defecto según objetivo y nivel (el usuario puede cambiarlo). */
+  metodoSugerido: {
+    principiante: 'progresion_lineal',
+    intermedio: 'doble_progresion',
+    avanzado: 'ondulante_diaria',
+  } as const,
+  /** Con esta duración o menos, la app sugiere superseries para objetivos de grasa o resistencia. */
+  minutosParaSuperseries: 45,
+  /** Recuperación: días completos de descanso entre dos sesiones que entrenan el mismo grupo. */
+  recuperacion: {
+    minDiasDescanso: 1,
+    /** Grupos que se entrenan casi a diario sin problema y no se revisan. */
+    excluidos: ['abdominales', 'oblicuos'] as string[],
+  },
+  /** Nombres de los días de la semana, empezando en lunes. */
+  diasSemana: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'] as string[],
+};
+
+export const ZONA_POR_OBJETIVO = (objetivo: keyof typeof ZONAS_CARGA) => ZONAS_CARGA[objetivo];
