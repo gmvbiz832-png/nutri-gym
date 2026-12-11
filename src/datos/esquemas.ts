@@ -119,6 +119,36 @@ export const esquemaRegistroComida = z.object({
   gramos: z.number().positive(),
 });
 
+export const esquemaReceta = z.object({
+  ...base,
+  nombre: z.string().min(1),
+  icono: z.string(),
+  momentos: z.array(z.enum(['desayuno', 'almuerzo', 'cena', 'snack', 'preentreno', 'postentreno'])),
+  minutos: z.number().min(0),
+  dificultad: z.enum(['facil', 'media']),
+  porciones: z.number().positive(),
+  ingredientes: z.array(z.object({ alimentoId: z.string(), gramos: z.number().min(0), casero: z.string().optional() })),
+  utensilios: z.array(z.string()),
+  pasos: z.array(z.union([z.string(), z.tuple([z.string(), z.number()])])),
+  conservacionDias: z.number().min(0),
+  mealPrep: z.boolean(),
+  sustituciones: z.array(z.string()),
+  etiquetas: z.array(z.string()),
+  propia: z.boolean().optional(),
+  favorita: z.boolean().optional(),
+  oculta: z.boolean().optional(),
+});
+
+export const esquemaDespensa = z.object({ ...base, alimentoId: z.string(), tengo: z.boolean() });
+
+export const esquemaPlan = z.object({
+  ...base,
+  fecha,
+  momento: z.enum(['desayuno', 'almuerzo', 'cena', 'snack', 'preentreno', 'postentreno']),
+  recetaId: z.string(),
+  porciones: z.number().positive(),
+});
+
 export const esquemaRespaldo = z.object({
   app: z.literal('nutri-gym'),
   version: z.number().int().positive(),
@@ -134,6 +164,9 @@ export const esquemaRespaldo = z.object({
     cardio: z.array(esquemaCardio).default([]),
     alimentos: z.array(esquemaAlimento).default([]),
     registrosComida: z.array(esquemaRegistroComida).default([]),
+    recetas: z.array(esquemaReceta).default([]),
+    despensa: z.array(esquemaDespensa).default([]),
+    planSemanal: z.array(esquemaPlan).default([]),
   }),
 });
 

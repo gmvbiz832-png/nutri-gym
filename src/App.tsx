@@ -5,6 +5,11 @@ import Onboarding from './pantallas/Onboarding';
 import Proximamente from './pantallas/Proximamente';
 import Biblioteca from './pantallas/entrenar/Biblioteca';
 import Comidas from './pantallas/comidas/Comidas';
+import Recetas from './pantallas/comidas/Recetas';
+import RecetaDetalle from './pantallas/comidas/RecetaDetalle';
+import CrearReceta from './pantallas/comidas/CrearReceta';
+import PlanSemanal from './pantallas/comidas/PlanSemanal';
+import Compras from './pantallas/comidas/Compras';
 import DetalleEjercicio from './pantallas/entrenar/DetalleEjercicio';
 import EditorEjercicio from './pantallas/entrenar/EditorEjercicio';
 import Entrenar from './pantallas/entrenar/Entrenar';
@@ -39,6 +44,11 @@ export default function App() {
           <Route path="/entrenar/ejercicio/:id" element={<DetalleEjercicio perfil={perfil} />} />
           <Route path="/entrenar/ejercicio/:id/editar" element={<EditorEjercicio />} />
           <Route path="/comidas" element={<Comidas perfil={perfil} />} />
+          <Route path="/comidas/recetas" element={<Recetas perfil={perfil} />} />
+          <Route path="/comidas/receta/nueva" element={<CrearReceta />} />
+          <Route path="/comidas/receta/:id" element={<RecetaDetalle />} />
+          <Route path="/comidas/plan" element={<PlanSemanal perfil={perfil} />} />
+          <Route path="/comidas/compras" element={<Compras />} />
           <Route
             path="/progreso"
             element={

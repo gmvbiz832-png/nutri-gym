@@ -1,5 +1,8 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type {
+  Receta,
+  ItemDespensa,
+  EntradaPlan,
   Alimento,
   RegistroComida,
   Ejercicio,
@@ -13,6 +16,7 @@ import type {
 import { PERFILES_EQUIPO_PREDEFINIDOS } from './perfilesEquipo';
 import { EJERCICIOS_BASE } from './semillas/ejercicios';
 import { ALIMENTOS_BASE } from './semillas/alimentos';
+import { RECETAS_BASE } from './semillas/recetas';
 
 /** Base de datos local (IndexedDB). Cada fase nueva agrega tablas con una nueva versión. */
 export class BaseDatos extends Dexie {
@@ -25,6 +29,9 @@ export class BaseDatos extends Dexie {
   cardio!: EntityTable<RegistroCardio, 'id'>;
   alimentos!: EntityTable<Alimento, 'id'>;
   registrosComida!: EntityTable<RegistroComida, 'id'>;
+  recetas!: EntityTable<Receta, 'id'>;
+  despensa!: EntityTable<ItemDespensa, 'id'>;
+  planSemanal!: EntityTable<EntradaPlan, 'id'>;
 
   constructor(nombre = 'nutri-gym') {
     super(nombre);
@@ -43,6 +50,11 @@ export class BaseDatos extends Dexie {
       alimentos: 'id, nombre, categoria, favorito',
       registrosComida: 'id, fecha, momento, alimentoId',
     });
+    this.version(4).stores({
+      recetas: 'id, nombre, favorita',
+      despensa: 'id, alimentoId',
+      planSemanal: 'id, fecha, momento',
+    });
     this.on('populate', (tx) => {
       const ahora = Date.now();
       tx.table('perfilesEquipo').bulkAdd(PERFILES_EQUIPO_PREDEFINIDOS.map((p) => ({ ...p, actualizadoEn: ahora })));
@@ -56,6 +68,9 @@ export class BaseDatos extends Dexie {
       const alimentos = new Set(await b.alimentos.toCollection().primaryKeys());
       const faltanAl = ALIMENTOS_BASE.filter((a) => !alimentos.has(a.id));
       if (faltanAl.length) await b.alimentos.bulkAdd(faltanAl);
+      const recetas = new Set(await b.recetas.toCollection().primaryKeys());
+      const faltanRe = RECETAS_BASE.filter((r) => !recetas.has(r.id));
+      if (faltanRe.length) await b.recetas.bulkAdd(faltanRe);
     });
   }
 }
@@ -73,6 +88,9 @@ export const TABLAS_RESPALDO = [
   'cardio',
   'alimentos',
   'registrosComida',
+  'recetas',
+  'despensa',
+  'planSemanal',
 ] as const;
 export type TablaRespaldo = (typeof TABLAS_RESPALDO)[number];
 

@@ -196,3 +196,49 @@ export interface Macros {
   carbohidratoG: number;
   grasaG: number;
 }
+
+// ───────────────────────── Recetas ─────────────────────────
+
+export type Paso = string | [texto: string, segundos: number];
+
+export interface IngredienteReceta {
+  alimentoId: string;
+  gramos: number;
+  /** Medida casera, por ejemplo "1 taza" o "2 piezas". */
+  casero?: string;
+}
+
+export interface Receta extends Base {
+  nombre: string;
+  icono: string;
+  momentos: Momento[];
+  /** Minutos de preparación activa (sin contar la espera de cocción). */
+  minutos: number;
+  dificultad: 'facil' | 'media';
+  porciones: number;
+  ingredientes: IngredienteReceta[];
+  utensilios: string[];
+  pasos: Paso[];
+  /** Días que se conserva en el refrigerador. */
+  conservacionDias: number;
+  mealPrep: boolean;
+  /** Ingredientes que se pueden cambiar (ids de alimentos). */
+  sustituciones: string[];
+  etiquetas: string[];
+  propia?: boolean;
+  favorita?: boolean;
+  oculta?: boolean;
+}
+
+export interface ItemDespensa extends Base {
+  alimentoId: string;
+  tengo: boolean;
+}
+
+/** Plan de comidas de un día: receta por momento (y cuántas porciones). */
+export interface EntradaPlan extends Base {
+  fecha: string;
+  momento: Momento;
+  recetaId: string;
+  porciones: number;
+}

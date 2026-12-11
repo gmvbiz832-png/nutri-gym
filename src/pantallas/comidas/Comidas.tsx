@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Tarjeta, Titulo } from '../../componentes/ui';
 import { db, hoyISO } from '../../datos/db';
 import { metaDiaria } from '../../dominio/nutricion/metas';
@@ -35,6 +36,12 @@ export default function Comidas({ perfil }: { perfil: Perfil }) {
         </p>
         <h1 className="text-3xl font-bold">Comidas</h1>
       </header>
+
+      <nav className="grid grid-cols-3 gap-2 text-center text-sm font-semibold">
+        <Link to="/comidas/recetas" className="rounded-2xl bg-white py-3 dark:bg-zinc-900">Recetas</Link>
+        <Link to="/comidas/plan" className="rounded-2xl bg-white py-3 dark:bg-zinc-900">Plan</Link>
+        <Link to="/comidas/compras" className="rounded-2xl bg-white py-3 dark:bg-zinc-900">Compras</Link>
+      </nav>
 
       <Tarjeta>
         <Titulo>Hoy</Titulo>
