@@ -4,7 +4,11 @@ import { Opciones, Tarjeta, Titulo } from '../../componentes/ui';
 import { GENERADOR, NIVELES } from '../../config/constantes';
 import { EJERCICIOS_BASE } from '../../datos/semillas/ejercicios';
 import { PERFILES_EQUIPO_PREDEFINIDOS } from '../../datos/perfilesEquipo';
-import { generarSemana, recuperacionPorGrupo } from '../../dominio/entrenamiento/generador';
+import { generarSemana, recuperacionPorGrupo, semanaDeDescarga } from '../../dominio/entrenamiento/generador';
+import { semanaMesociclo } from '../../dominio/entrenamiento/mesocicloActual';
+import { hoyISO } from '../../datos/db';
+import { actualizarPerfil } from '../../estado/perfil';
+import { Boton } from '../../componentes/ui';
 import type { Perfil } from '../../dominio/tipos';
 import { NOMBRE_MUSCULO, NOMBRE_NIVEL_CORTO, NOMBRE_PATRON } from './textos';
 import { NOMBRE_OBJETIVO } from '../perfil/textos';
@@ -28,9 +32,11 @@ export default function Programa({ perfil }: { perfil: Perfil }) {
   const [equipoId, setEquipoId] = useState(perfil.perfilEquipoPrincipal);
   const equipo = useEquipoPorId(equipoId);
 
-  const plan = useMemo(
-    () =>
-      equipo
+  const semanas = NIVELES[perfil.nivel].semanasMesociclo;
+  const ciclo = perfil.inicioMesocicloISO ? semanaMesociclo(perfil.inicioMesocicloISO, hoyISO(), semanas) : null;
+  const descarga = ciclo?.descarga ?? false;
+  const plan = useMemo(() => {
+    const p = equipo
         ? generarSemana({
             objetivo: perfil.objetivo,
             nivel: perfil.nivel,
@@ -39,18 +45,39 @@ export default function Programa({ perfil }: { perfil: Perfil }) {
             equipo,
             ejercicios: EJERCICIOS_BASE,
           })
-        : null,
-    [perfil.objetivo, perfil.nivel, dias, minutos, equipo],
-  );
+        : null;
+    return p && descarga ? semanaDeDescarga(p) : p;
+  }, [perfil.objetivo, perfil.nivel, dias, minutos, equipo, descarga]);
   const recuperacion = useMemo(() => (plan ? recuperacionPorGrupo(plan) : []), [plan]);
 
   return (
     <div className="space-y-4 pb-8">
-      <button type="button" onClick={() => navegar('/entrenar')} className="text-sm text-zinc-500">‹ Entrenar</button>
-      <h1 className="text-3xl font-bold">Mi programa</h1>
       <p className="text-zinc-500 dark:text-zinc-400">
         {NOMBRE_OBJETIVO[perfil.objetivo]} · {NOMBRE_NIVEL_CORTO[perfil.nivel]} · {NIVELES[perfil.nivel].semanasMesociclo} semanas, la última de descarga
       </p>
+
+      <Tarjeta className={descarga ? 'border-2 border-acento' : undefined}>
+        {ciclo ? (
+          <>
+            <Titulo sub={descarga ? 'Semana de descarga: menos series y más repeticiones en reserva. La rutina de abajo ya está ajustada.' : `La semana ${semanas} es de descarga. Ciclo número ${ciclo.ciclo}.`}>
+              Semana {ciclo.semana} de {semanas}
+            </Titulo>
+            <div className="mb-3 grid gap-1" style={{ gridTemplateColumns: `repeat(${semanas}, 1fr)` }}>
+              {Array.from({ length: semanas }, (_, i) => (
+                <span key={i} className={`h-3 rounded-full ${i < ciclo.semana ? 'bg-acento' : 'bg-zinc-200 dark:bg-zinc-800'}`} />
+              ))}
+            </div>
+            <button type="button" className="text-sm text-zinc-500" onClick={() => actualizarPerfil({ inicioMesocicloISO: hoyISO() })}>
+              Empezar un ciclo nuevo hoy
+            </button>
+          </>
+        ) : (
+          <>
+            <Titulo sub={`Tu programa dura ${semanas} semanas y la última es de descarga. Marca el inicio y la app te dirá en qué semana vas.`}>Tu ciclo</Titulo>
+            <Boton className="w-full" onClick={() => actualizarPerfil({ inicioMesocicloISO: hoyISO() })}>Empezar ciclo hoy</Boton>
+          </>
+        )}
+      </Tarjeta>
 
       <Tarjeta>
         <Titulo sub="Cambia aquí los días o el tiempo para ver la rutina de nuevo. Lo que pongas en Ajustes queda como valor por defecto.">

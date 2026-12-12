@@ -44,5 +44,6 @@ export const NOMBRE_CARDIO: Record<TipoCardio, string> = {
   bicicleta: 'Bicicleta',
   eliptica: 'Elíptica',
   caminata: 'Caminata',
+  carrera: 'Carrera',
   otro: 'Otro',
 };

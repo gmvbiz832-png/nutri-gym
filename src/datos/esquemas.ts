@@ -28,6 +28,8 @@ export const esquemaPerfil = z.object({
   cicladoCarbohidratos: z.boolean(),
   ajusteCaloriasPct: z.number().optional(),
   ultimoAjusteISO: z.string().optional(),
+  inicioMesocicloISO: z.string().optional(),
+  planGuiado: z.object({ id: z.string(), inicioISO: z.string() }).optional(),
   marcas: z.array(z.object({ ejercicio: z.string(), pesoKg: z.number().positive(), reps: z.number().int().positive() })),
 });
 
@@ -94,9 +96,28 @@ export const esquemaCardio = z.object({
   ...base,
   fecha,
   entrenamientoId: z.string().optional(),
-  tipo: z.enum(['caminadora', 'remo', 'bicicleta', 'eliptica', 'caminata', 'otro']),
+  tipo: z.enum(['caminadora', 'remo', 'bicicleta', 'eliptica', 'caminata', 'carrera', 'otro']),
   minutos: z.number().positive(),
   intensidad: z.enum(['suave', 'moderada', 'intensa']),
+  distanciaKm: z.number().min(0).optional(),
+  ruta: z.array(z.tuple([z.number(), z.number()])).optional(),
+});
+
+export const esquemaGuiada = z.object({
+  ...base,
+  fecha,
+  rutinaId: z.string(),
+  segundos: z.number().min(0),
+  planId: z.string().optional(),
+});
+
+export const esquemaBienestar = z.object({
+  ...base,
+  fecha,
+  horasSueno: z.number().min(0).max(24).optional(),
+  calidadSueno: z.number().int().min(1).max(5).optional(),
+  fcReposo: z.number().positive().optional(),
+  pasos: z.number().int().min(0).optional(),
 });
 
 export const esquemaAlimento = z.object({
@@ -169,6 +190,8 @@ export const esquemaRespaldo = z.object({
     recetas: z.array(esquemaReceta).default([]),
     despensa: z.array(esquemaDespensa).default([]),
     planSemanal: z.array(esquemaPlan).default([]),
+    guiados: z.array(esquemaGuiada).default([]),
+    bienestar: z.array(esquemaBienestar).default([]),
   }),
 });
 

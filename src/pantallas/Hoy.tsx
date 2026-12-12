@@ -17,6 +17,7 @@ import { useDespensa, useRecetas } from '../estado/recetas';
 import { aplicarAjusteCalorias, posponerAjuste, useMedicionesSalud } from '../estado/nutricion';
 import { actualizarPerfil } from '../estado/perfil';
 import { Macro } from './Onboarding';
+import { TarjetaBienestar } from './Bienestar';
 import { NOMBRE_OBJETIVO } from './perfil/textos';
 import { NOMBRE_MOMENTO } from './comidas/textos';
 
@@ -99,13 +100,15 @@ export default function Hoy({ perfil }: { perfil: Perfil }) {
           {sesion ? sesion.nombre : 'Día de descanso'}
         </Titulo>
         {sesion ? (
-          <Link to="/entrenar/programa" className="block h-14 rounded-2xl bg-acento leading-[3.5rem] text-center font-semibold text-zinc-950">
+          <Link to="/entrenar?ver=programa" className="block h-14 rounded-2xl bg-acento leading-[3.5rem] text-center font-semibold text-zinc-950">
             Ver rutina de hoy
           </Link>
         ) : (
           <p className="text-zinc-500 dark:text-zinc-400">Tus músculos se recuperan. Revisa el descanso por grupo en Mi programa.</p>
         )}
       </Tarjeta>
+
+      <TarjetaBienestar />
 
       <Tarjeta>
         <Titulo sub={NOMBRE_OBJETIVO[perfil.objetivo]}>Meta de comida</Titulo>

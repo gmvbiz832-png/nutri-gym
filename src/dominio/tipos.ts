@@ -74,6 +74,10 @@ export interface Perfil extends Base {
   ajusteCaloriasPct?: number;
   /** Última vez que se revisó o aplicó el ajuste de calorías. */
   ultimoAjusteISO?: string;
+  /** Día en que empezó el mesociclo actual (para saber en qué semana vas). */
+  inicioMesocicloISO?: string;
+  /** Plan guiado de varias semanas que estás siguiendo. */
+  planGuiado?: { id: string; inicioISO: string };
 }
 
 export interface MedicionCorporal extends Base {
@@ -156,7 +160,7 @@ export interface SerieRegistrada extends Base {
   rir?: number;
 }
 
-export type TipoCardio = 'caminadora' | 'remo' | 'bicicleta' | 'eliptica' | 'caminata' | 'otro';
+export type TipoCardio = 'caminadora' | 'remo' | 'bicicleta' | 'eliptica' | 'caminata' | 'carrera' | 'otro';
 
 export interface RegistroCardio extends Base {
   fecha: string;
@@ -164,6 +168,31 @@ export interface RegistroCardio extends Base {
   tipo: TipoCardio;
   minutos: number;
   intensidad: 'suave' | 'moderada' | 'intensa';
+  /** Solo en cardio con GPS. */
+  distanciaKm?: number;
+  /** Puntos del recorrido [latitud, longitud], ya reducidos. */
+  ruta?: [number, number][];
+}
+
+/** Sesión guiada terminada (circuito con temporizador). */
+export interface SesionGuiada extends Base {
+  fecha: string;
+  rutinaId: string;
+  segundos: number;
+  /** Si fue parte de un plan de varias semanas. */
+  planId?: string;
+}
+
+// ───────────────────────── Bienestar ─────────────────────────
+
+/** Sueño, corazón y pasos de un día (lo anotas tú o lo copias de tu reloj). */
+export interface RegistroBienestar extends Base {
+  fecha: string;
+  horasSueno?: number;
+  /** 1 = muy mal, 5 = excelente. */
+  calidadSueno?: number;
+  fcReposo?: number;
+  pasos?: number;
 }
 
 // ───────────────────────── Alimentación ─────────────────────────

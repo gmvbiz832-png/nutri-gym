@@ -13,6 +13,18 @@ npm test         # pruebas unitarias (Vitest)
 npm run build    # compilación para producción
 ```
 
+## Pantallas
+
+Cinco pestañas, cada una con sus secciones arriba para no saltar entre páginas:
+
+- **Hoy**: rutina del día, sueño y corazón (preparación para entrenar), meta de comida, sugerencias, ajuste de calorías y peso.
+- **Entrenar**: Gym (entreno libre e historial) · Programa (semana y ciclo con descarga) · Guiados (sesiones con temporizador y voz, planes de 4 y 6 semanas) · GPS (cardio al aire libre) · Ejercicios (biblioteca con un ejemplo por ejercicio).
+- **Comidas**: Diario (con copiar de ayer y búsqueda en Open Food Facts) · Recetas · Plan (calorías y proteína de cada día) · Compras.
+- **Progreso**: Resumen (gráficos) · Retos del mes · Sueño.
+- **Ajustes**.
+
+La búsqueda en Open Food Facts y los videos de ejemplo necesitan internet; lo demás funciona sin conexión.
+
 ## Estructura
 
 - `src/config/constantes.ts`: todos los números ajustables (zonas de carga, niveles, macros, alertas, incrementos de peso).

@@ -1,21 +1,45 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Secciones } from '../../componentes/Secciones';
+import Compras from './Compras';
+import PlanSemanal from './PlanSemanal';
+import Recetas from './Recetas';
 import { Tarjeta, Titulo } from '../../componentes/ui';
 import { db, hoyISO } from '../../datos/db';
 import { metaVigente } from '../../dominio/nutricion/metas';
 import { cicladoCarbohidratos, macrosDe, ORDEN_MOMENTOS, progreso, sumar, totalesDia } from '../../dominio/nutricion/diario';
 import type { Momento, Perfil, RegistroComida } from '../../dominio/tipos';
-import { borrarComida, useAlimentos, useRegistrosDia } from '../../estado/comidas';
+import { borrarComida, copiarComidas, useAlimentos, useRegistrosDia } from '../../estado/comidas';
+import { aISO } from '../../dominio/fechas';
 import { BuscarAlimento } from './BuscarAlimento';
 import { NOMBRE_MOMENTO } from './textos';
 
+/** Comidas: diario, recetas, plan y compras en una sola pantalla con pestañas. */
 export default function Comidas({ perfil }: { perfil: Perfil }) {
+  return (
+    <Secciones
+      titulo="Comidas"
+      subtitulo={new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}
+      secciones={[
+        { id: 'diario', texto: 'Diario', contenido: () => <Diario perfil={perfil} /> },
+        { id: 'recetas', texto: 'Recetas', contenido: () => <Recetas perfil={perfil} /> },
+        { id: 'plan', texto: 'Plan', contenido: () => <PlanSemanal perfil={perfil} /> },
+        { id: 'compras', texto: 'Compras', contenido: () => <Compras /> },
+      ]}
+    />
+  );
+}
+
+function Diario({ perfil }: { perfil: Perfil }) {
   const hoy = hoyISO();
   const registros = useRegistrosDia(hoy) ?? [];
   const alimentos = useAlimentos() ?? [];
   const entrenoHoy = useLiveQuery(async () => (await db.entrenamientos.where({ fecha: hoy }).count()) > 0, [hoy]) ?? false;
   const [momento, setMomento] = useState<Momento | null>(null);
+  const ayer = aISO(new Date(Date.now() - 86400000));
+  const registrosAyer = useRegistrosDia(ayer) ?? [];
+  const ayerPorMomento = new Map<Momento, number>();
+  for (const r of registrosAyer) ayerPorMomento.set(r.momento, (ayerPorMomento.get(r.momento) ?? 0) + 1);
 
   const base = metaVigente(perfil);
   const meta = perfil.cicladoCarbohidratos ? cicladoCarbohidratos(base, entrenoHoy, perfil.diasPorSemana) : base;
@@ -24,19 +48,7 @@ export default function Comidas({ perfil }: { perfil: Perfil }) {
 
   return (
     <div className="space-y-4 pb-8">
-      <header>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          {new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}
-          {perfil.cicladoCarbohidratos && (entrenoHoy ? ' · día de entreno' : ' · día de descanso')}
-        </p>
-        <h1 className="text-3xl font-bold">Comidas</h1>
-      </header>
-
-      <nav className="grid grid-cols-3 gap-2 text-center text-sm font-semibold">
-        <Link to="/comidas/recetas" className="rounded-2xl bg-white py-3 dark:bg-zinc-900">Recetas</Link>
-        <Link to="/comidas/plan" className="rounded-2xl bg-white py-3 dark:bg-zinc-900">Plan</Link>
-        <Link to="/comidas/compras" className="rounded-2xl bg-white py-3 dark:bg-zinc-900">Compras</Link>
-      </nav>
+      {perfil.cicladoCarbohidratos && <p className="text-sm text-zinc-500">{entrenoHoy ? 'Día de entreno: más carbohidratos' : 'Día de descanso: menos carbohidratos'}</p>}
 
       <Tarjeta>
         <Titulo>Hoy</Titulo>
@@ -67,9 +79,16 @@ export default function Comidas({ perfil }: { perfil: Perfil }) {
                 ))}
               </ul>
             )}
-            <button type="button" onClick={() => setMomento(m)} className="mt-3 h-12 w-full rounded-2xl bg-zinc-200 font-semibold dark:bg-zinc-800">
-              + Agregar
-            </button>
+            <div className={`mt-3 grid gap-2 ${lista.length === 0 && ayerPorMomento.has(m) ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              <button type="button" onClick={() => setMomento(m)} className="h-12 rounded-2xl bg-zinc-200 font-semibold dark:bg-zinc-800">
+                + Agregar
+              </button>
+              {lista.length === 0 && ayerPorMomento.has(m) && (
+                <button type="button" onClick={() => copiarComidas(ayer, hoy, m)} className="h-12 rounded-2xl bg-zinc-200 font-semibold dark:bg-zinc-800">
+                  Copiar de ayer ({ayerPorMomento.get(m)})
+                </button>
+              )}
+            </div>
           </Tarjeta>
         );
       })}

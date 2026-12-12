@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { SelectorEjercicio } from '../../componentes/ListaEjercicios';
 import { Boton, CampoPeso, Numero, Opciones, Tarjeta } from '../../componentes/ui';
+import { Ejemplo } from '../../componentes/Ejemplo';
 import { ZONAS_CARGA } from '../../config/constantes';
 import { db } from '../../datos/db';
 import { sesionesAnteriores, ultimaVez } from '../../dominio/entrenamiento/historial';
@@ -229,6 +230,7 @@ function BloqueEjercicio({
   const setRir = setRirEscrito;
   const [cambiar, setCambiar] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [verEjemplo, setVerEjemplo] = useState(false);
 
   const registrar = async () => {
     if (!reps) return;
@@ -275,6 +277,15 @@ function BloqueEjercicio({
         <div className="mb-3 grid grid-cols-2 gap-2">
           <Boton variante="secundario" onClick={() => { setCambiar(true); setMenu(false); }}>Cambiar</Boton>
           <Boton variante="secundario" onClick={() => quitarEjercicio(entrenamiento.id, ejercicio.id)}>Quitar</Boton>
+        </div>
+      )}
+
+      <button type="button" onClick={() => setVerEjemplo(!verEjemplo)} className="mb-2 text-sm font-semibold text-acento-oscuro dark:text-acento">
+        {verEjemplo ? 'Ocultar ejemplo' : 'Ver ejemplo'}
+      </button>
+      {verEjemplo && (
+        <div className="mb-3 rounded-2xl bg-zinc-100 p-3 dark:bg-zinc-800">
+          <Ejemplo ejercicio={ejercicio} perfil={perfil} compacto />
         </div>
       )}
 

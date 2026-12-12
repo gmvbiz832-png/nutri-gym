@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Opciones, Tarjeta } from '../../componentes/ui';
 import { useAlimentos, useRegistrosDia } from '../../estado/comidas';
 import { useDespensa, useRecetas } from '../../estado/recetas';
@@ -15,7 +15,6 @@ import { useLiveQuery } from 'dexie-react-hooks';
 const normalizar = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 export default function Recetas({ perfil }: { perfil: Perfil }) {
-  const navegar = useNavigate();
   const recetas = useRecetas() ?? [];
   const alimentos = useAlimentos() ?? [];
   const despensa = useDespensa();
@@ -50,9 +49,7 @@ export default function Recetas({ perfil }: { perfil: Perfil }) {
 
   return (
     <div className="space-y-4 pb-8">
-      <button type="button" onClick={() => navegar('/comidas')} className="text-sm text-zinc-500">‹ Comidas</button>
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Recetas</h1>
+      <div className="flex justify-end">
         <Link to="/comidas/receta/nueva" className="h-12 rounded-2xl bg-acento px-4 leading-[3rem] font-semibold text-zinc-950">+ Nueva</Link>
       </div>
 
@@ -115,8 +112,6 @@ export default function Recetas({ perfil }: { perfil: Perfil }) {
         {lista.length === 0 && <p className="text-zinc-500">No hay recetas para esto todavía.</p>}
       </ul>
 
-      <Link to="/comidas/plan" className="block text-center font-semibold text-acento-oscuro dark:text-acento">Plan de la semana</Link>
-      <Link to="/comidas/compras" className="block text-center font-semibold text-acento-oscuro dark:text-acento">Compras y despensa</Link>
     </div>
   );
 }

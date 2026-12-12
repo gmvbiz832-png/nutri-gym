@@ -42,3 +42,19 @@ export const CATEGORIA_NOMBRE: Record<CategoriaSuper, string> = {
   granos: 'Granos',
   despensa: 'Despensa',
 };
+
+/** Copia lo que comiste en un momento de otro día (por ejemplo, el desayuno de ayer). Devuelve cuántos alimentos copió. */
+export async function copiarComidas(desde: string, hasta: string, momento: Momento): Promise<number> {
+  const origen = await db.registrosComida.where({ fecha: desde }).filter((r) => r.momento === momento).toArray();
+  const ahora = Date.now();
+  await db.registrosComida.bulkAdd(origen.map((r) => ({ ...r, id: nuevoId(), actualizadoEn: ahora, fecha: hasta })));
+  return origen.length;
+}
+
+/** Guarda en tu base local un alimento traído de internet (mismo id si ya estaba, para no duplicar). */
+export async function guardarAlimentoExterno(a: Omit<Alimento, 'actualizadoEn'>): Promise<Alimento> {
+  const existente = await db.alimentos.get(a.id);
+  const final = { ...a, favorito: existente?.favorito, oculto: false, actualizadoEn: Date.now() };
+  await db.alimentos.put(final);
+  return final;
+}

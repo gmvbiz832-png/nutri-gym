@@ -1,6 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Secciones } from '../../componentes/Secciones';
+import Biblioteca from './Biblioteca';
+import CardioGps from './CardioGps';
+import Guiados from './Guiados';
+import Programa from './Programa';
 import { Boton, Opciones, Tarjeta, Titulo } from '../../componentes/ui';
 import { db } from '../../datos/db';
 import type { Perfil } from '../../dominio/tipos';
@@ -11,7 +16,23 @@ export function useNombresEquipo() {
   return useLiveQuery(async () => Object.fromEntries((await db.perfilesEquipo.toArray()).map((p) => [p.id, p.nombre])), []) ?? {};
 }
 
+/** Entrenar: todo en una pantalla, con pestañas. */
 export default function Entrenar({ perfil }: { perfil: Perfil }) {
+  return (
+    <Secciones
+      titulo="Entrenar"
+      secciones={[
+        { id: 'hoy', texto: 'Gym', contenido: () => <Gimnasio perfil={perfil} /> },
+        { id: 'programa', texto: 'Programa', contenido: () => <Programa perfil={perfil} /> },
+        { id: 'guiados', texto: 'Guiados', contenido: () => <Guiados perfil={perfil} /> },
+        { id: 'cardio', texto: 'GPS', contenido: () => <CardioGps /> },
+        { id: 'ejercicios', texto: 'Ejercicios', contenido: () => <Biblioteca perfil={perfil} /> },
+      ]}
+    />
+  );
+}
+
+function Gimnasio({ perfil }: { perfil: Perfil }) {
   const navegar = useNavigate();
   const activo = useEntrenamientoActivo();
   const nombresEquipo = useNombresEquipo();
@@ -29,8 +50,6 @@ export default function Entrenar({ perfil }: { perfil: Perfil }) {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-3xl font-bold">Entrenar</h1>
-
       {activo ? (
         <Tarjeta className="border-2 border-acento">
           <Titulo sub={`Empezado a las ${new Date(activo.inicio).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}`}>
@@ -42,7 +61,7 @@ export default function Entrenar({ perfil }: { perfil: Perfil }) {
         </Tarjeta>
       ) : (
         <Tarjeta>
-          <Titulo sub="Elige tus ejercicios sobre la marcha. Tu rutina generada llega en la fase 3.">Entrenamiento libre</Titulo>
+          <Titulo sub="Elige tus ejercicios sobre la marcha. Tu rutina de la semana está en Programa.">Entrenamiento libre</Titulo>
           {perfil.perfilesEquipo.length > 1 && (
             <div className="mb-3">
               <p className="mb-1 text-sm font-medium text-zinc-500">¿Dónde entrenas hoy?</p>
@@ -58,26 +77,6 @@ export default function Entrenar({ perfil }: { perfil: Perfil }) {
           </Boton>
         </Tarjeta>
       )}
-
-      <Link to="/entrenar/programa" className="block">
-        <Tarjeta className="flex items-center justify-between">
-          <span>
-            <span className="block text-lg font-semibold">Mi programa</span>
-            <span className="block text-sm text-zinc-500">Tu semana según tus días, con descansos por músculo</span>
-          </span>
-          <span className="text-2xl text-zinc-400">›</span>
-        </Tarjeta>
-      </Link>
-
-      <Link to="/entrenar/biblioteca" className="block">
-        <Tarjeta className="flex items-center justify-between">
-          <span>
-            <span className="block text-lg font-semibold">Biblioteca de ejercicios</span>
-            <span className="block text-sm text-zinc-500">Buscar, ver alternativas, crear y ocultar</span>
-          </span>
-          <span className="text-2xl text-zinc-400">›</span>
-        </Tarjeta>
-      </Link>
 
       <Tarjeta>
         <Titulo>Historial</Titulo>

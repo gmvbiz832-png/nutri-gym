@@ -4,7 +4,7 @@ import { EJERCICIOS_BASE } from './semillas/ejercicios';
 import { ALIMENTOS_BASE } from './semillas/alimentos';
 import { RECETAS_BASE } from './semillas/recetas';
 
-export const VERSION_RESPALDO = 4;
+export const VERSION_RESPALDO = 5;
 
 export async function exportarDatos(base: BaseDatos = db): Promise<Respaldo> {
   const tablas = await Promise.all(TABLAS_RESPALDO.map((t) => base.table(t).toArray()));

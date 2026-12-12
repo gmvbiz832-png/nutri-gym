@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Tarjeta, Titulo } from '../../componentes/ui';
 import { hoyISO } from '../../datos/db';
 import { semanaDe } from '../../dominio/fechas';
@@ -19,7 +18,6 @@ function leerMarcadas(semana: string): string[] {
 }
 
 export default function Compras() {
-  const navegar = useNavigate();
   const dias = semanaDe(hoyISO());
   const plan = usePlan(dias[0], dias[6]) ?? [];
   const recetas = useRecetas() ?? [];
@@ -49,9 +47,6 @@ export default function Compras() {
 
   return (
     <div className="space-y-4 pb-8">
-      <button type="button" onClick={() => navegar('/comidas')} className="text-sm text-zinc-500">‹ Comidas</button>
-      <h1 className="text-3xl font-bold">Compras</h1>
-
       <Titulo sub={planes.length ? 'Lo que falta para las recetas del plan de esta semana' : undefined}>Lista de la semana</Titulo>
       {planes.length === 0 && <p className="text-zinc-500">Tu plan de esta semana está vacío. Agrega recetas en el plan.</p>}
       {planes.length > 0 && lineas.length === 0 && <p className="text-zinc-500">Tienes todo en tu despensa para el plan de esta semana.</p>}

@@ -5,6 +5,7 @@ import { macrosDe } from '../../dominio/nutricion/diario';
 import { alternarFavorito, agregarComida, useAlimentos, useRecientes } from '../../estado/comidas';
 import { NOMBRE_MOMENTO } from './textos';
 import { CrearAlimento } from './CrearAlimento';
+import { BuscarEnInternet } from './BuscarEnInternet';
 
 type Vista = 'recientes' | 'favoritos' | 'todos';
 
@@ -79,6 +80,7 @@ export function BuscarAlimento({ fecha, momento, onCerrar }: { fecha: string; mo
           ))}
           {lista.length === 0 && <li className="px-4 py-6 text-zinc-500">Nada que mostrar. Prueba otra búsqueda.</li>}
         </ul>
+        <BuscarEnInternet texto={texto} onElegir={setElegido} />
         <div className="mt-4">
           <Boton variante="secundario" className="w-full" onClick={() => setCreando(true)}>+ Crear alimento propio</Boton>
         </div>
