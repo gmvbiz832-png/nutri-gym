@@ -43,6 +43,19 @@ describe('respaldo JSON', () => {
     expect(await destino.series.get('s1')).toMatchObject({ pesoKg: 60, reps: 8, rir: 2 });
   });
 
+  it('incluye sesiones guiadas, bienestar y cardio con GPS', async () => {
+    const origen = await nueva();
+    await origen.guiados.add({ id: 'g1', actualizadoEn: 1, fecha: '2026-12-12', rutinaId: 'core-express', segundos: 600, planId: 'base-casa-4' });
+    await origen.bienestar.add({ id: 'b1', actualizadoEn: 1, fecha: '2026-12-12', horasSueno: 7.5, calidadSueno: 4, fcReposo: 58, pasos: 9000 });
+    await origen.cardio.add({ id: 'c1', actualizadoEn: 1, fecha: '2026-12-12', tipo: 'carrera', minutos: 30, intensidad: 'moderada', distanciaKm: 5.1, ruta: [[4.6, -74.08], [4.61, -74.08]] });
+    const respaldo = JSON.parse(JSON.stringify(await exportarDatos(origen)));
+    const destino = await nueva();
+    expect((await importarDatos(respaldo, destino)).ok).toBe(true);
+    expect(await destino.guiados.get('g1')).toMatchObject({ planId: 'base-casa-4' });
+    expect(await destino.bienestar.get('b1')).toMatchObject({ fcReposo: 58 });
+    expect(await destino.cardio.get('c1')).toMatchObject({ distanciaKm: 5.1 });
+  });
+
   it('importa un respaldo de la versión 1 sin perder la biblioteca de ejercicios', async () => {
     const b = await nueva();
     const v1 = { app: 'nutri-gym', version: 1, exportadoEn: '', datos: { perfil: [perfil], perfilesEquipo: [], mediciones: [] } };

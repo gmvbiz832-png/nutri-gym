@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Boton, Tarjeta, Titulo } from '../../componentes/ui';
 import { hoyISO } from '../../datos/db';
 import { semanaDe } from '../../dominio/fechas';
 import { metaVigente } from '../../dominio/nutricion/metas';
-import { recomendar } from '../../dominio/recetas/recetas';
+import { macrosPorPorcion, recomendar } from '../../dominio/recetas/recetas';
 import type { Momento, Perfil } from '../../dominio/tipos';
 import { useAlimentos } from '../../estado/comidas';
 import { ponerEnPlan, quitarDelPlan, useDespensa, usePlan, useRecetas } from '../../estado/recetas';
@@ -18,7 +18,6 @@ const rangoSemana = (dias: string[]) => {
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 
 export default function PlanSemanal({ perfil }: { perfil: Perfil }) {
-  const navegar = useNavigate();
   const hoy = hoyISO();
   const dias = semanaDe(hoy);
   const plan = usePlan(dias[0], dias[6]) ?? [];
@@ -30,6 +29,20 @@ export default function PlanSemanal({ perfil }: { perfil: Perfil }) {
 
   const porId = new Map(recetas.map((r) => [r.id, r]));
   const entrada = (fecha: string, m: Momento) => plan.find((e) => e.fecha === fecha && e.momento === m);
+  const meta = metaVigente(perfil);
+  /** Calorías y proteína del día según las recetas del plan. */
+  const totalDia = (fecha: string) =>
+    plan
+      .filter((e) => e.fecha === fecha)
+      .reduce(
+        (t, e) => {
+          const r = porId.get(e.recetaId);
+          if (!r) return t;
+          const m = macrosPorPorcion(r, alimentos);
+          return { kcal: t.kcal + m.kcal * e.porciones, proteinaG: t.proteinaG + m.proteinaG * e.porciones };
+        },
+        { kcal: 0, proteinaG: 0 },
+      );
 
   async function llenarHuecos() {
     const base = metaVigente(perfil);
@@ -53,15 +66,13 @@ export default function PlanSemanal({ perfil }: { perfil: Perfil }) {
 
   return (
     <div className="space-y-4 pb-8">
-      <button type="button" onClick={() => navegar('/comidas/recetas')} className="text-sm text-zinc-500">‹ Recetas</button>
-      <h1 className="text-3xl font-bold">Plan de la semana</h1>
-      <p className="text-sm text-zinc-500">{rangoSemana(dias)}. Elige una receta por comida; las sugerencias evitan repetir.</p>
+      <p className="text-sm text-zinc-500">{rangoSemana(dias)}. Elige una receta por comida; las sugerencias buscan tus macros y evitan repetir. Cada día muestra cuánto suma frente a tu meta.</p>
       <Boton className="w-full" onClick={llenarHuecos}>Llenar huecos con sugerencias</Boton>
       {aviso && <p className="text-center text-sm text-acento-oscuro dark:text-acento">{aviso}</p>}
 
       {dias.map((fecha, i) => (
         <Tarjeta key={fecha}>
-          <Titulo sub={fecha === hoy ? 'Hoy' : undefined}>{DIAS[i]}</Titulo>
+          <Titulo sub={<ResumenDia hoy={fecha === hoy} total={totalDia(fecha)} meta={meta} />}>{DIAS[i]}</Titulo>
           <ul className="space-y-3">
             {MOMENTOS_PLAN.map((m) => {
               const e = entrada(fecha, m);
@@ -106,7 +117,20 @@ export default function PlanSemanal({ perfil }: { perfil: Perfil }) {
         </Tarjeta>
       ))}
 
-      <Link to="/comidas/compras" className="block text-center font-semibold text-acento-oscuro dark:text-acento">Ver lista de compras de la semana</Link>
+      <Link to="/comidas?ver=compras" className="block text-center font-semibold text-acento-oscuro dark:text-acento">Ver lista de compras de la semana</Link>
     </div>
+  );
+}
+
+/** Cuánto suman las comidas del plan de un día frente a tu meta (sin contar snacks). */
+function ResumenDia({ hoy, total, meta }: { hoy: boolean; total: { kcal: number; proteinaG: number }; meta: { kcal: number; proteinaG: number } }) {
+  const prefijo = hoy ? 'Hoy · ' : '';
+  if (total.kcal === 0) return <>{prefijo}Sin recetas todavía</>;
+  const pct = Math.round((total.kcal / meta.kcal) * 100);
+  return (
+    <>
+      {prefijo}
+      {Math.round(total.kcal)} de {meta.kcal} kcal ({pct}%) · {Math.round(total.proteinaG)} de {meta.proteinaG} g de proteína
+    </>
   );
 }

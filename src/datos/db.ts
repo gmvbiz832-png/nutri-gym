@@ -10,6 +10,8 @@ import type {
   Perfil,
   PerfilEquipo,
   RegistroCardio,
+  RegistroBienestar,
+  SesionGuiada,
   RegistroEntrenamiento,
   SerieRegistrada,
 } from '../dominio/tipos';
@@ -32,6 +34,8 @@ export class BaseDatos extends Dexie {
   recetas!: EntityTable<Receta, 'id'>;
   despensa!: EntityTable<ItemDespensa, 'id'>;
   planSemanal!: EntityTable<EntradaPlan, 'id'>;
+  guiados!: EntityTable<SesionGuiada, 'id'>;
+  bienestar!: EntityTable<RegistroBienestar, 'id'>;
 
   constructor(nombre = 'nutri-gym') {
     super(nombre);
@@ -54,6 +58,10 @@ export class BaseDatos extends Dexie {
       recetas: 'id, nombre, favorita',
       despensa: 'id, alimentoId',
       planSemanal: 'id, fecha, momento',
+    });
+    this.version(5).stores({
+      guiados: 'id, fecha, rutinaId, planId',
+      bienestar: 'id, fecha',
     });
     this.on('populate', (tx) => {
       const ahora = Date.now();
@@ -91,6 +99,8 @@ export const TABLAS_RESPALDO = [
   'recetas',
   'despensa',
   'planSemanal',
+  'guiados',
+  'bienestar',
 ] as const;
 export type TablaRespaldo = (typeof TABLAS_RESPALDO)[number];
 

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Boton, Tarjeta, Titulo } from '../../componentes/ui';
+import { Ejemplo } from '../../componentes/Ejemplo';
 import { db } from '../../datos/db';
 import { NOMBRES_EQUIPO } from '../../datos/perfilesEquipo';
 import { historialUnoRM } from '../../dominio/entrenamiento/historial';
@@ -47,6 +48,11 @@ export default function DetalleEjercicio({ perfil }: { perfil: Perfil }) {
           <dd>{NOMBRE_NIVEL_CORTO[ejercicio.nivel]}</dd>
         </dl>
         {ejercicio.indicaciones && <p className="mt-3 text-zinc-600 dark:text-zinc-300">{ejercicio.indicaciones}</p>}
+      </Tarjeta>
+
+      <Tarjeta>
+        <Titulo sub="Paso a paso, el error más común y una serie de ejemplo para tu objetivo.">Ejemplo</Titulo>
+        <Ejemplo ejercicio={ejercicio} perfil={perfil} />
       </Tarjeta>
 
       {alternativas && alternativas.length > 0 && (

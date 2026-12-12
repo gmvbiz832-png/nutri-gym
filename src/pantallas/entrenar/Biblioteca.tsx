@@ -12,8 +12,6 @@ export default function Biblioteca({ perfil }: { perfil: Perfil }) {
   const ocultos = ejercicios.filter((e) => e.oculto).length;
   return (
     <div className="space-y-4">
-      <button type="button" onClick={() => navegar('/entrenar')} className="text-sm text-zinc-500">‹ Entrenar</button>
-      <h1 className="text-3xl font-bold">Ejercicios</h1>
       <Boton variante="secundario" className="w-full" onClick={() => navegar('/entrenar/ejercicio/nuevo/editar')}>
         + Crear ejercicio
       </Boton>

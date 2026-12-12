@@ -140,7 +140,7 @@ export default function RecetaDetalle() {
 
       <div className="grid grid-cols-2 gap-2">
         <Boton variante="secundario" onClick={() => alternarFavoritaReceta(receta.id)}>{receta.favorita ? '★ Favorita' : '☆ Favorita'}</Boton>
-        <Boton variante="secundario" onClick={() => db.recetas.update(receta.id, { oculta: true, actualizadoEn: Date.now() }).then(() => navegar('/comidas/recetas'))}>
+        <Boton variante="secundario" onClick={() => db.recetas.update(receta.id, { oculta: true, actualizadoEn: Date.now() }).then(() => navegar('/comidas?ver=recetas'))}>
           Ocultar
         </Boton>
       </div>

@@ -3,18 +3,14 @@ import Ajustes from './pantallas/Ajustes';
 import Hoy from './pantallas/Hoy';
 import Onboarding from './pantallas/Onboarding';
 import Progreso from './pantallas/Progreso';
-import Biblioteca from './pantallas/entrenar/Biblioteca';
 import Comidas from './pantallas/comidas/Comidas';
-import Recetas from './pantallas/comidas/Recetas';
 import RecetaDetalle from './pantallas/comidas/RecetaDetalle';
 import CrearReceta from './pantallas/comidas/CrearReceta';
-import PlanSemanal from './pantallas/comidas/PlanSemanal';
-import Compras from './pantallas/comidas/Compras';
 import DetalleEjercicio from './pantallas/entrenar/DetalleEjercicio';
 import EditorEjercicio from './pantallas/entrenar/EditorEjercicio';
 import Entrenar from './pantallas/entrenar/Entrenar';
 import Sesion from './pantallas/entrenar/Sesion';
-import Programa from './pantallas/entrenar/Programa';
+import Guiado from './pantallas/entrenar/Guiado';
 import { usePerfil, useTema } from './estado/perfil';
 
 const PESTANAS = [
@@ -39,16 +35,18 @@ export default function App() {
           <Route path="/hoy" element={<Hoy perfil={perfil} />} />
           <Route path="/entrenar" element={<Entrenar perfil={perfil} />} />
           <Route path="/entrenar/sesion/:id" element={<Sesion perfil={perfil} />} />
-          <Route path="/entrenar/biblioteca" element={<Biblioteca perfil={perfil} />} />
-          <Route path="/entrenar/programa" element={<Programa perfil={perfil} />} />
+          <Route path="/entrenar/guiado/:id" element={<Guiado perfil={perfil} />} />
+          {/* Direcciones de versiones anteriores: ahora son pestañas. */}
+          <Route path="/entrenar/biblioteca" element={<Navigate to="/entrenar?ver=ejercicios" replace />} />
+          <Route path="/entrenar/programa" element={<Navigate to="/entrenar?ver=programa" replace />} />
           <Route path="/entrenar/ejercicio/:id" element={<DetalleEjercicio perfil={perfil} />} />
           <Route path="/entrenar/ejercicio/:id/editar" element={<EditorEjercicio />} />
           <Route path="/comidas" element={<Comidas perfil={perfil} />} />
-          <Route path="/comidas/recetas" element={<Recetas perfil={perfil} />} />
+          <Route path="/comidas/recetas" element={<Navigate to="/comidas?ver=recetas" replace />} />
           <Route path="/comidas/receta/nueva" element={<CrearReceta />} />
           <Route path="/comidas/receta/:id" element={<RecetaDetalle />} />
-          <Route path="/comidas/plan" element={<PlanSemanal perfil={perfil} />} />
-          <Route path="/comidas/compras" element={<Compras />} />
+          <Route path="/comidas/plan" element={<Navigate to="/comidas?ver=plan" replace />} />
+          <Route path="/comidas/compras" element={<Navigate to="/comidas?ver=compras" replace />} />
           <Route path="/progreso" element={<Progreso perfil={perfil} />} />
           <Route path="/ajustes" element={<Ajustes perfil={perfil} />} />
           <Route path="*" element={<Navigate to="/hoy" replace />} />
